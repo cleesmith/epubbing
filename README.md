@@ -1,10 +1,10 @@
-# EverythingEbooks
+# Writer
 
 ## Write your book. Read it. Make it yours.
 
-[Start writing at everythingebooks.org](https://everythingebooks.org/)
+[Open Writer](https://www.slipthetrap.com/writer/)
 
-EverythingEbooks is a free, open-source writing workspace that runs in your browser. Write a new book, return to an unfinished manuscript, or bring in an existing ebook to work on again.
+Writer is a free, open-source writing workspace that runs in your browser. Write a new book, return to an unfinished manuscript, or bring in an existing ebook to work on again.
 
 The focus is your words and an ebook that is comfortable to read.
 
@@ -18,13 +18,13 @@ When you are ready, export an EPUB for ebook stores or a PDF for a paperback. Yo
 
 ## Start with Authors
 
-EverythingEbooks opens in **Authors**. Use **File** to choose how to begin:
+Writer opens in **Authors**. Use **File** to choose how to begin:
 
 | File option | What it does |
 | --- | --- |
 | **New EPUB** | Starts a new ebook. |
 | **Import EPUB from your device** | Opens an `.epub` file from your device. |
-| **Edit EPUB from Library** | Opens a book already in your EE Library for editing. |
+| **Edit EPUB from Library** | Opens a book already in your Writer Library for editing. |
 | **Import DOCX as EPUB** | Brings in a Word document. |
 | **Import PDF as EPUB** | Brings in text from a PDF. |
 | **Import manuscript.txt as EPUB** | Brings in a plain-text manuscript. |
@@ -39,7 +39,7 @@ Select the **Title Page** or a section in the sidebar to edit it. Add and arrang
 - Reopen Authors to return to the top of the last chapter or section you selected in your working copy.
 - **Writing mode** gives you distraction-free writing for the current chapter or section. Press **Escape** to return. Sections with attached audio use the full editor.
 - Edits save automatically in this browser as you type, in both the full editor and Writing mode. Title Page fields and chapter/section headings also save while the cursor is still in the field—no Return, Tab, or separate Save button needed.
-- Click the chapter title above the editor to change it. EE includes that heading in both EPUB editions, so you do not need to repeat it inside the chapter text.
+- Click the chapter title above the editor to change it. Writer includes that heading in both EPUB editions, so you do not need to repeat it inside the chapter text.
 - **Scenecraft** adds presentation and audio for the enhanced reader and web-ready export. Listen using the orange icon in Library or the exported web-ready book.
 
 If browser storage cannot save an edit, Authors keeps it pending and shows a message with **Retry saving**. Keep the tab open until the problem is resolved. Automatic saving is local to this browser; keep exporting ZIP backups of your writing.
@@ -56,7 +56,7 @@ Keep them while you work. Move material into a regular section whenever you want
 
 ## Save and read in your Library
 
-Click **Save EPUB to Library** in Authors to save your latest changes and put a fresh copy in your own EE Library. A brief confirmation appears, then the Booksellers EPUB opens at the chapter or section you were editing, even if that section is empty.
+Click **Save EPUB to Library** in Authors to save your latest changes and put a fresh copy in your own Writer Library. A brief confirmation appears, then the Booksellers EPUB opens at the chapter or section you were editing, even if that section is empty.
 
 This saves your book in your own browser. It does not send it to Amazon, Kobo, or another bookseller. To publish for sale, export your finished EPUB or PDF from Library and submit it wherever you choose.
 
@@ -83,8 +83,8 @@ Open **Plus** beside a book in Library.
 
 | Export | What it contains |
 | --- | --- |
-| **Booksellers EPUB** — green export arrow | The edition for ebook stores, without No Matter author notes or EE's author-only settings. |
-| **Authors EPUB** — blue book icon | Your editable EE copy, including author notes and saved paperback cover settings. |
+| **Booksellers EPUB** — green export arrow | The edition for ebook stores, without No Matter author notes or Writer's author-only settings. |
+| **Authors EPUB** — blue book icon | Your editable Writer copy, including author notes and saved paperback cover settings. |
 | **Web-ready ZIP** | An enhanced-reading version with Scenecraft presentation and included audio. |
 | **6 × 9 inch PDF** | A paperback interior, with options for a table of contents and chapter headings. |
 | **6 × 9 paperback cover PDF** | A separate front, back, and spine cover file. |
@@ -130,26 +130,26 @@ For example, changes after a Monday export stay yellow through Wednesday and tur
 
 A successful restore starts with a green stoplight. New changes need a new backup.
 
-To explore an older draft without disturbing your current work, open EverythingEbooks in another browser and import the backup there. Your dated backups become a history of your writing that you can revisit.
+To explore an older draft without disturbing your current work, open Writer in another browser and import the backup there. Your dated backups become a history of your writing that you can revisit.
 
 ## Write online or offline
 
-On your first visit while online, EverythingEbooks makes one attempt to prepare the app in this browser. The progress popup shows the files saved and verified. Its completion message stays visible until you choose **OK**. If preparation is interrupted, you can continue writing online; EE does not restart preparation on later visits.
+On your first visit while online, Writer makes one attempt to prepare the app in this browser. The progress popup shows the files saved and verified. Its completion message stays visible until you choose **OK**. If preparation is interrupted, you can continue writing online; Writer does not restart preparation on later visits.
 
 The initial setup attempt is remembered in this browser. A different browser or cleared app storage needs its own initial setup.
 
-Bookmark [everythingebooks.org](https://everythingebooks.org/) to return in this browser.
+Bookmark [Writer](https://www.slipthetrap.com/writer/) to return in this browser.
 
 Use that bookmark in the same browser on the same device, online or offline. Writing, reading, and creating your exports continue to work.
 
 **Nothing installs.** Your writing remains in your browser and available to export as an EPUB or ZIP backup.
 
-**Menu → Update App - xxxx** in Authors or Library checks the published version only when you choose it. If you already have the newest version, **You’re up-to-date!** stays visible until you choose **OK**, without processing the application files again. If a different version is available, EE updates the app and prepares its offline files as usual. Choose **OK** on completion to reopen the updated app. A connection problem simply reports that the check could not finish; you can keep using EE and try later.
+**Menu → Update App - xxxx** in Authors or Library checks the published version only when you choose it. If you already have the newest version, **You’re up-to-date!** stays visible until you choose **OK**, without processing the application files again. If a different version is available, Writer updates the app and prepares its offline files as usual. Choose **OK** on completion to reopen the updated app. A connection problem simply reports that the check could not finish; you can keep using Writer and try later.
 
-Once EE is set up in this browser, opening a bookmark or reconnecting does not run Update App or repeat preparation. Updates are your choice; you may keep using your installed release. The number beside Update App identifies the version currently open. Other EE tabs may need a reload after an update you choose.
+Once Writer is set up in this browser, opening a bookmark or reconnecting does not run Update App or repeat preparation. Updates are your choice; you may keep using your installed release. The number beside Update App identifies the version currently open. Other Writer tabs may need a reload after an update you choose.
 
 ## Free and open source
 
-EverythingEbooks is free for everyone. There are no paid tiers or subscriptions.
+Writer is free for everyone. There are no paid tiers or subscriptions.
 
-[Start writing at everythingebooks.org](https://everythingebooks.org/)
+[Open Writer](https://www.slipthetrap.com/writer/)

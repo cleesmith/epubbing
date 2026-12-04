@@ -6,7 +6,7 @@ import { REVIEW_LABELS, type AuthorsReview, type ReviewReport } from './text-rev
 const SHELL = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Review text — EverythingEbooks</title><style>
+<title>Review text — Writer</title><style>
 :root { color-scheme: light; --bg:#f4f4f5; --panel:#fff; --text:#202024; --muted:#5b5b65; --border:#d6d6dc; --accent:#4943ad; --mark:#fff0b4; }
 :root.dark { color-scheme: dark; --bg:#18181b; --panel:#232327; --text:#ededf0; --muted:#b7b7c1; --border:#45454d; --accent:#b7b1ff; --mark:#624b12; }
 * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,sans-serif; }
@@ -31,8 +31,8 @@ blockquote { margin:12px 0; padding:10px 14px; border-left:3px solid var(--borde
 </dl>
 <p class="notice">All four checks run every time. There is no dictionary, spelling or grammar check, AI review, or quotation-style check. Nothing is corrected or changed.</p>
 <p class="muted">The review reads the open chapter or section, including its notes, captions, and unsaved text. It does not review book information fields, image descriptions, or words drawn inside pictures. Each finding shows up to eight excerpts per section; the full occurrence count is always shown.</p>
-<p class="muted">When the open section is clear, EE looks ahead and lists up to three later sections with findings, in reading order.</p>
-<p class="muted">Results are temporary. They are not saved in your book or stored by EE. Closing this tab discards them. All checks run on your device and work offline.</p>
+<p class="muted">When the open section is clear, Writer looks ahead and lists up to three later sections with findings, in reading order.</p>
+<p class="muted">Results are temporary. They are not saved in your book or stored by Writer. Closing this tab discards them. All checks run on your device and work offline.</p>
 </dialog>
 <section class="panel" aria-label="Review results"><p id="status"></p><p id="stamp" class="muted"></p></section>
 <p class="muted">Click Review text in Authors to review the open section again.</p>
@@ -137,7 +137,7 @@ export async function showTextReviewResult(
       showCancelButton: true,
       preConfirm: () => {
         tab = open();
-        if (!tab) Swal.showValidationMessage('Allow a new tab for EverythingEbooks, then click Open report.');
+        if (!tab) Swal.showValidationMessage('Allow a new tab for Writer, then click Open report.');
         return !!tab;
       },
     });

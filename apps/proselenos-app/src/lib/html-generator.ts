@@ -182,7 +182,7 @@ function getVnClassRules(): string {
 
 // ── EPUB-matching CSS (from epub-generator.ts createFullWidthCSS) ──────────
 
-const EPUB_BASE_CSS = `/* EverythingEbooks — EPUB-matching base styles */
+const EPUB_BASE_CSS = `/* Writer — EPUB-matching base styles */
 
 html {
   font-size: 100%;

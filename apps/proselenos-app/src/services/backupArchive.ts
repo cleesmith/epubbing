@@ -39,7 +39,7 @@ export async function openBackupArchive(file: Blob, onProgress?: ImportProgressC
     }
     const manifestEntry = files.find(entry => entry.filename === 'manifest.json');
     const preferencesEntry = files.find(entry => entry.filename === 'localStorage.json');
-    if (!manifestEntry || !preferencesEntry) throw new Error('This is not an EverythingEbooks backup.');
+    if (!manifestEntry || !preferencesEntry) throw new Error('This is not a Writer backup.');
     const progress = importProgress('verifying', files, onProgress);
     const manifest = JSON.parse(await backupEntryText(manifestEntry, progress.reading)) as BackupManifest;
     progress.completed(manifestEntry);

@@ -48,11 +48,22 @@ async function openDB(dbName: string, version: number): Promise<IDBDatabase> {
 // Export localStorage
 // ============================================
 
+// Other Slip the Trap apps share this origin. Only these settings belong in a Writer backup.
+const preferenceKeys = new Set([
+  'authorsTTSVoice', 'customShortcuts', 'customThemes', 'ee_authors_last_section',
+  'html-ebook-playhead', 'html-ebook-reading-wpm-v2', 'html-ebook-theme', 'i18nextLng',
+  'lastConfigPanel', 'themeColor', 'themeMode', 'ttsPreferredVoices',
+]);
+
+function isWriterPreference(key: string): boolean {
+  return preferenceKeys.has(key) || key.startsWith('avatar_');
+}
+
 function exportLocalStorage(): Record<string, string> {
   const data: Record<string, string> = {};
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (key && !isBackupKey(key)) {
+    if (key && isWriterPreference(key)) {
       data[key] = localStorage.getItem(key) || '';
     }
   }
@@ -236,7 +247,7 @@ export async function exportAndDownload(options: BackupExportOptions = {}): Prom
   try {
     const revision = backupRevision();
     const exportedAt = new Date().toISOString();
-    const filename = `everythingebooks_backup_${exportedAt.split('T')[0]}.zip`;
+    const filename = `writer_backup_${exportedAt.split('T')[0]}.zip`;
     options.signal?.throwIfAborted();
     const picker = (window as Window & BackupSavePicker).showSaveFilePicker;
     let handle: Awaited<ReturnType<NonNullable<BackupSavePicker['showSaveFilePicker']>>> | undefined;
@@ -245,7 +256,7 @@ export async function exportAndDownload(options: BackupExportOptions = {}): Prom
       try {
         handle = await picker.call(window, {
           suggestedName: filename,
-          types: [{ description: 'EverythingEbooks ZIP backup', accept: { 'application/zip': ['.zip'] } }],
+          types: [{ description: 'Writer ZIP backup', accept: { 'application/zip': ['.zip'] } }],
         });
       } catch (error) {
         // Some Chromium configurations expose the API but do not support its
@@ -294,8 +305,11 @@ function selectZipFile(): Promise<File | null> {
 
 // Shared by Import Data and the Library's Reset Library & Authors action.
 export async function resetLibraryAndAuthors(onBlocked?: () => void): Promise<void> {
-  localStorage.clear();
-  sessionStorage.clear();
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const key = localStorage.key(i);
+    if (key && (isWriterPreference(key) || isBackupKey(key))) localStorage.removeItem(key);
+  }
+  sessionStorage.removeItem('lastErrorReload');
   for (const name of [EREADER_DB_NAME, AUTHORS_DB_NAME]) {
     await new Promise<void>((resolve, reject) => {
       const request = indexedDB.deleteDatabase(name);
@@ -318,7 +332,7 @@ export async function pickAndValidateBackup(
   try {
     return { zip: await openBackupArchive(file, onProgress), file };
   } catch {
-    return { error: 'Could not verify this EverythingEbooks backup. No data has been reset.' };
+    return { error: 'Could not verify this Writer backup. No data has been reset.' };
   }
 }
 
@@ -354,7 +368,7 @@ export async function performImport(zip: BackupArchive, onBlocked?: () => void, 
     progress.restoring();
     markBackupChanged();
     for (const [key, value] of Object.entries(zip.preferences)) {
-      if (!isBackupKey(key)) localStorage.setItem(key, value);
+      if (isWriterPreference(key)) localStorage.setItem(key, value);
     }
     const preferencesEntry = files.find(entry => entry.filename === 'localStorage.json');
     if (preferencesEntry) progress.completed(preferencesEntry);

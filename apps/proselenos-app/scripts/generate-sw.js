@@ -37,7 +37,7 @@ async function requireUpdateRequest() {
   const request = await control.match(UPDATE_REQUEST);
   const approval = request && await request.json();
   if (approval?.version !== CACHE_VERSION || !Number.isFinite(approval.expires) || approval.expires <= Date.now()) {
-    throw new Error('EE keeps the installed release until Update App is chosen.');
+    throw new Error('Writer keeps the installed release until Update App is chosen.');
   }
 }
 

@@ -47,7 +47,7 @@ const topRowItems: HelpItem[] = [
   {
     icon: <MdOutlineAutoStories size={ICON_SIZE} className="fill-blue-500" />,
     name: 'Export Authors EPUB',
-    description: 'Save your editable EE copy, including its authoring extras and any paperback settings.',
+    description: 'Save your editable copy, including its authoring extras and any paperback settings.',
   },
   {
     icon: <MdOutlineFactCheck size={ICON_SIZE} className="fill-emerald-500" />,

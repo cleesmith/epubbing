@@ -1,13 +1,13 @@
-# EE browser EPUBCheck
+# Writer browser EPUBCheck
 
-This directory is served with EE and included by its existing offline manifest.
+This directory is served with Writer and included by its existing offline manifest.
 It is loaded only when the author requests a check. No network service receives
 the EPUB, and there is no CDN or runtime package installation.
 
 `worker.js` is an ordinary module Web Worker, outside Next/Webpack bundling.
 The UI owns and terminates it after completion, cancellation, failure, or close.
 The Blob reader requests slices instead of copying the EPUB into one more buffer.
-Export preparation still uses EE's existing JSZip path and can take memory
+Export preparation still uses Writer's existing JSZip path and can take memory
 proportional to the book size.
 
 Vendor: epubcheck-standalone 5.4.0-build3, compiling EPUBCheck 5.4.0 with TeaVM.
@@ -17,7 +17,7 @@ The `vendor` directory contains the published browser JavaScript and license
 notices. `vendor/provenance.json` records package integrity and per-file hashes.
 Only `vendor/version.js` is adapted, replacing its package-metadata import with
 the identical literal version. No validation rules are changed. The package's
-Node >=24 restriction does not apply to these precompiled browser files; EE's
+Node >=24 restriction does not apply to these precompiled browser files; Writer's
 existing build does not install or compile that package.
 
 There are no result storage calls. Reports and status exist only in component

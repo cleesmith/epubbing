@@ -8,12 +8,9 @@ import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistratio
 
 import '../styles/globals.css';
 
-const title = 'EverythingEbooks — Read and Write';
-const url = 'https://everythingebooks.org';
-const description =
-  'EverythingEbooks is an ebook reader for EPUB files with text-to-speech read-aloud, highlighting, notes, and access to a ebooks store. ' +
-  'Authors and Writers offers an editor with read-aloud for writing directly in EPUB. ' +
-  'Generate EPUBs.';
+const title = 'Writer — Read and Write';
+const url = 'https://www.slipthetrap.com/writer/';
+const description = 'Write and edit your manuscript in Authors. Read your book and export EPUBs and paperback PDFs from Library.';
 
 export const metadata = {
   title,
@@ -22,8 +19,8 @@ export const metadata = {
   keywords: ['epub', 'ebook', 'reader', 'writing', 'publishing'],
   authors: [
     {
-      name: 'EverythingEbooks',
-      url: 'https://github.com/cleesmith/proselenos_readers_writers',
+      name: 'Writer',
+      url: 'https://github.com/cleesmith/epubbing',
     },
   ],
 };

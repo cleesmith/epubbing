@@ -195,7 +195,7 @@ const PdfModal: React.FC<PdfModalProps> = ({ book, bookMeta, isOpen, onClose, in
           </div>}
           <a className='btn btn-primary mb-4' href={proof.url} target='_blank' rel='noreferrer' onClick={event => {
             event.preventDefault();
-            setError(proof.open() ? '' : 'Allow a new tab for EverythingEbooks, then click the link again.');
+            setError(proof.open() ? '' : 'Allow a new tab for Writer, then click the link again.');
           }}>Open PDF proof in a new tab</a>
           <p className='text-base-content/60 mb-2 text-sm'>Preview your PDF, then use the PDF viewer’s save control to export a copy.</p>
           <p className='text-base-content/60 mb-4 text-sm'>In Safari, you can also open it in Preview and save it there.</p>

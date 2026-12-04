@@ -70,7 +70,7 @@ export default function WelcomeModal({
               fontSize: '24px',
               fontWeight: '600'
             }}>
-              Welcome to EverythingEbooks
+              Welcome to Writer
             </h2>
           </div>
           <StyledSmallButton onClick={handleDismiss} theme={theme}>

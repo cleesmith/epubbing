@@ -49,8 +49,8 @@ it('renders action, count, and instruction as spaced paragraphs, then waits for 
   await vi.advanceTimersByTimeAsync(60_000);
   expect(paragraphs()).toEqual([
     '266 application files saved and verified.',
-    'EverythingEbooks is ready in this browser.',
-    'Bookmark everythingebooks.org to return to it, even offline.',
+    'Writer is ready in this browser.',
+    'Bookmark this page to return to it, even offline.',
   ]);
   expect(Swal.getConfirmButton()!.textContent).toBe('OK');
   Swal.clickConfirm();

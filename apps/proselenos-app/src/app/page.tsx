@@ -1,15 +1,13 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { appPath } from '@/utils/app-path';
 
 export default function HomePage() {
-  const router = useRouter();
-
   useEffect(() => {
-    router.replace('/authors/');
-  }, [router]);
+    // Open the cached HTML document directly when an author uses the offline bookmark.
+    window.location.replace(appPath('/authors/'));
+  }, []);
 
   return <a href={appPath('/authors/')}>Open Authors</a>;
 }

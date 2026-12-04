@@ -1,6 +1,6 @@
 // Auto-generated at build time - do not edit manually
-// Version: 1a21d097600
-const CACHE_VERSION = '1a21d097600';
+// Version: 1a24120c2e1
+const CACHE_VERSION = '1a24120c2e1';
 const APP_ROOT = new URL('./', self.location.href);
 const CACHE_PREFIX = 'epubbing-' + encodeURIComponent(APP_ROOT.pathname) + '-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -27,7 +27,7 @@ async function requireUpdateRequest() {
   const request = await control.match(UPDATE_REQUEST);
   const approval = request && await request.json();
   if (approval?.version !== CACHE_VERSION || !Number.isFinite(approval.expires) || approval.expires <= Date.now()) {
-    throw new Error('EE keeps the installed release until Update App is chosen.');
+    throw new Error('Writer keeps the installed release until Update App is chosen.');
   }
 }
 

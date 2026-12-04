@@ -5,8 +5,8 @@ import { EPUB_COVER_WIDTH, EPUB_COVER_HEIGHT } from './epub-cover-size';
 // Uses fonts from /public/fonts/
 // Standard Ebooks-style cover design: dark box near bottom with title + author
 
-const WIDTH = EPUB_COVER_WIDTH;     // EE cover width: 1707 pixels
-const HEIGHT = EPUB_COVER_HEIGHT;   // EE cover height: 2560 pixels
+const WIDTH = EPUB_COVER_WIDTH;     // Writer cover width: 1707 pixels
+const HEIGHT = EPUB_COVER_HEIGHT;   // Writer cover height: 2560 pixels
 const TITLE_BOX_Y = 1975;           // Y position where dark box starts (scaled)
 const TITLE_BOX_HEIGHT = 524;       // Height of the dark box (scaled)
 const BOX_OPACITY = 0.75;           // Dark box opacity

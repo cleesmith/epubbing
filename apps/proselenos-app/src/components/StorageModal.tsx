@@ -82,7 +82,7 @@ export default function StorageModal({
 
       // Restore the verified backup without another confirmation.
       const importResult = await performImport(result.zip, () => {
-        showAlert('Close the other EverythingEbooks tabs so the reset can finish.', 'info');
+        showAlert('Close the other Writer tabs so the reset can finish.', 'info');
       }, setImportProgress);
       if (!importResult.success) {
         showAlert(importResult.error || 'Import failed', 'error', undefined, isDarkMode);

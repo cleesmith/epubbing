@@ -1,10 +1,11 @@
 import { useTranslation } from '@/hooks/useTranslation';
+import { appPath } from '@/utils/app-path';
 import Link from './Link';
 
 const LegalLinks = () => {
   const _ = useTranslation();
 
-  const termsUrl = 'https://everythingebooks.org/terms.html';
+  const termsUrl = appPath('/terms.html');
 
   return (
     <div className='my-2 flex flex-wrap justify-center gap-4 text-sm sm:text-xs'>
@@ -12,7 +13,7 @@ const LegalLinks = () => {
         {_('Terms of Service')}
       </Link>
       <Link
-        href='https://everythingebooks.org/privacy.html'
+        href={appPath('/privacy.html')}
         className='text-blue-500 underline hover:text-blue-600'
       >
         {_('Privacy Policy')}

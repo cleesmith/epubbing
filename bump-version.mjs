@@ -1,11 +1,11 @@
 /**
- * EverythingEbooks local version bump
+ * Writer local version bump
  *
  * Run from the epubbing repository root:
  *
  *   node bump-version.mjs
  *
- * EE assigns a new version each time pnpm builds the app. This script runs
+ * Writer assigns a new version each time pnpm builds the app. This script runs
  * that build, checks the version in the menu source, the exported service
  * worker and the offline manifest, and prints the old and new local IDs.
  *
@@ -42,7 +42,7 @@ function bumpVersion() {
     shell: process.platform === 'win32',
   });
   if (build.error) throw build.error;
-  if (build.status !== 0) throw new Error('The EE build did not finish successfully.');
+  if (build.status !== 0) throw new Error('The Writer build did not finish successfully.');
 
   const current = readVersion();
   const worker = readFileSync(join(app, 'out', 'sw.js'), 'utf8');

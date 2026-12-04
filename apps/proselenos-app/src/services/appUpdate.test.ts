@@ -63,7 +63,7 @@ it('checks one network-only manifest and waits for OK when current, regardless o
   expect(url.searchParams.get('offline-prep')).toBe('def456');
   expect(url.searchParams.has('check')).toBe(true);
   expect(options.cache).toBe('no-store');
-  expect(Swal.update).toHaveBeenCalledWith(expect.objectContaining({ title: 'You’re up-to-date!', text: 'EE def456 is currently the newest version available.', confirmButtonText: 'OK' }));
+  expect(Swal.update).toHaveBeenCalledWith(expect.objectContaining({ title: 'You’re up-to-date!', text: 'Writer def456 is currently the newest version available.', confirmButtonText: 'OK' }));
   expect(workers.register).not.toHaveBeenCalled();
   expect(registration.update).not.toHaveBeenCalled();
   expect(prepareForOffline).not.toHaveBeenCalled();

@@ -37,7 +37,7 @@ export async function showOfflinePreparation(
     color: isDark ? '#fff' : '#333',
     confirmButtonColor: '#3085d6',
     width: 'min(48rem, calc(100vw - 2rem))',
-    title: setup ? 'Preparing EverythingEbooks' : 'Update App',
+    title: setup ? 'Preparing Writer' : 'Update App',
     html: messageLines([
       setup ? 'Getting the complete app ready in this browser…' : 'Loading the latest app version…',
       'Stay online and keep this tab open.',
@@ -72,8 +72,8 @@ export async function showOfflinePreparation(
       title: setup ? 'Ready to write and read offline' : 'Updated and ready for offline use',
       html: messageLines([
         ...(fileTotal > 0 ? [`${fileTotal} application files saved and verified.`] : []),
-        setup ? 'EverythingEbooks is ready in this browser.' : 'The app and its offline files are ready.',
-        setup ? 'Bookmark everythingebooks.org to return to it, even offline.' : 'Choose OK to reopen the updated app.',
+        setup ? 'Writer is ready in this browser.' : 'The app and its offline files are ready.',
+        setup ? 'Bookmark this page to return to it, even offline.' : 'Choose OK to reopen the updated app.',
       ]),
       icon: 'success',
       showCancelButton: false,

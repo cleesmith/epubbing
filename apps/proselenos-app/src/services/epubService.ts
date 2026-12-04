@@ -242,7 +242,7 @@ export async function parseEpub(file: File): Promise<ParsedEpub> {
     const resources = new Map([[sourceCover.href, `images/${filename}`]]);
     let referenced = false;
     for (const section of sections) {
-      if (section.type === 'cover') continue; // EE regenerates its own cover page.
+      if (section.type === 'cover') continue; // Writer regenerates its own cover page.
       const updated = rewriteResourceReferences(section.xhtml, section.href, resources);
       if (updated !== section.xhtml) { section.xhtml = updated; referenced = true; }
     }

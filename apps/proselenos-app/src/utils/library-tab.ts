@@ -43,7 +43,7 @@ export function reserveLibraryReview(isDarkMode: boolean) {
   const showStatus = (message: string) => {
     if (!placeholder || !tab || tab.closed) return;
     const doc = tab.document;
-    doc.title = 'Library — EverythingEbooks';
+    doc.title = 'Library — Writer';
     doc.body.replaceChildren();
     doc.body.style.cssText = `margin:0;min-height:100vh;display:grid;place-items:center;background:${isDarkMode ? '#191919' : '#f3f3f3'};color:${isDarkMode ? '#fff' : '#222'};font:24px system-ui,sans-serif;`;
     const status = doc.createElement('div');

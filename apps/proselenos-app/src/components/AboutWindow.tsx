@@ -71,7 +71,7 @@ export const AboutWindow = () => {
           <div className='flex flex-col items-center gap-2 px-8 py-2'>
 
             <div className='flex select-text flex-col items-center'>
-              <h2 className='mb-1 text-2xl font-bold'>EverythingEbooks</h2>
+              <h2 className='mb-1 text-2xl font-bold'>Writer</h2>
               <p className='mb-2 text-sm italic tracking-wide text-neutral-content'>Write, review, and publish your books</p>
               <p className='text-neutral-content text-center text-sm'>
                 {_('Version {{version}}', { version: getAppVersion() })} {`(${browserInfo})`}

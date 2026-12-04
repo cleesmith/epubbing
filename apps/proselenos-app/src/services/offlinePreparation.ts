@@ -19,7 +19,7 @@ export interface OfflineProgress {
   total: number;
 }
 
-const updatedMessage = 'EverythingEbooks changed during the update. Choose Update App again.';
+const updatedMessage = 'Writer changed during the update. Choose Update App again.';
 
 // Keep readiness with the actual app cache, never in exported user data.
 const readyFile = '.ee-offline-ready';
@@ -128,12 +128,12 @@ export async function prepareForOffline(
   version = RELEASE_HASH,
 ): Promise<void> {
   if (!window.isSecureContext || !('serviceWorker' in navigator) || !('caches' in window) || !crypto.subtle) {
-    throw new Error('Offline preparation is not available in this browser. Open EverythingEbooks over HTTPS in a supported browser.');
+    throw new Error('Offline preparation is not available in this browser. Open Writer over HTTPS in a supported browser.');
   }
   const controller = navigator.serviceWorker.controller;
   const root = new URL(appPath('/'), window.location.origin);
   if (!controller || controller.scriptURL !== new URL('sw.js', root).href) {
-    throw new Error('EverythingEbooks is still setting up. Reload the page while online, then try again.');
+    throw new Error('Writer is still setting up. Reload the page while online, then try again.');
   }
   const operation = new AbortController();
   const cancel = () => operation.abort(signal.reason);

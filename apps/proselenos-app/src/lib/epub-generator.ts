@@ -44,7 +44,7 @@ export async function generateEpubFromManuscript(
     publisher: settings.publisher || 'Independent Publisher',
     aboutAuthor: settings.aboutAuthor || '',
     language: 'en',
-    description: 'Created with EverythingEbooks'
+    description: 'Created with Writer'
   };
 
   // Convert cover image if provided
@@ -188,7 +188,7 @@ export async function generateEpubFromWorkingCopy(
     publisher: meta.publisher || 'Independent Publisher',
     aboutAuthor: '', // Could add to WorkingCopyMeta later
     language: meta.language || 'en',
-    description: meta.description || 'Created with EverythingEbooks',
+    description: meta.description || 'Created with Writer',
     rights: meta.rights || '',
     titlePageXhtml,
     copyrightXhtml: copyrightXhtml, // Raw XHTML for direct use (preserves formatting)
@@ -1228,7 +1228,7 @@ ${navItems.join('\n')}
  * Create Kindle-compatible CSS (exact copy from working code)
  */
 function createFullWidthCSS(): string {
-  return `/* EverythingEbooks EPUB - Kindle-Compatible CSS */
+  return `/* Writer EPUB - Kindle-Compatible CSS */
 
 /* Reset and base styles */
 html {

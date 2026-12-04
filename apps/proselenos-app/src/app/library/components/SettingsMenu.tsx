@@ -130,7 +130,7 @@ const SettingsMenu: React.FC<SettingsMenuProps> = ({ setIsDropdownOpen }) => {
 
     try {
       await resetLibraryAndAuthors(() => {
-        showAlert('Close the other EverythingEbooks tabs so the reset can finish.', 'info', 'Reset Library & Authors', isDark);
+        showAlert('Close the other Writer tabs so the reset can finish.', 'info', 'Reset Library & Authors', isDark);
       });
 
       // 3. Reload the page

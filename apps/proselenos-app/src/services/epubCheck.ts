@@ -39,7 +39,7 @@ export function checkEpub(
   return new Promise((resolve, reject) => {
     if (signal.aborted) { reject(signal.reason); return; }
     // A URL string intentionally bypasses Next/Webpack's worker bundling.
-    const worker = new Worker(appPath('/epubcheck/worker.js'), { type: 'module', name: 'EE EPUBCheck' });
+    const worker = new Worker(appPath('/epubcheck/worker.js'), { type: 'module', name: 'Writer EPUBCheck' });
     const finish = () => {
       signal.removeEventListener('abort', abort);
       worker.terminate();
@@ -98,7 +98,7 @@ export function formatCheckReport(report: EpubCheckReport): string {
   const { result } = report;
   const counts = checkCounts(result);
   return [
-    'EverythingEbooks — EPUBCheck report', '',
+    'Writer — EPUBCheck report', '',
     `Book: ${report.title}`, `Checked: ${epubVariantLabel(report.variant)}`, `File: ${report.filename}`,
     `Date: ${new Date(report.checkedAt).toLocaleString()}`, `EPUBCheck: ${result.version}`,
     'Profile: Default', `Elapsed time: ${(report.elapsedMs / 1000).toFixed(1)} seconds`, '',

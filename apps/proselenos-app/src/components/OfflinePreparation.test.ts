@@ -67,7 +67,7 @@ it('starts first setup without an Update click and keeps its completed total vis
     progress({ phase: 'verifying', completed: 270, total: 270 });
   }, 'setup');
   expect(Swal.fire).toHaveBeenCalledWith(expect.objectContaining({
-    title: 'Preparing EverythingEbooks', showConfirmButton: false,
+    title: 'Preparing Writer', showConfirmButton: false,
   }));
   expect(Swal.update).toHaveBeenCalledWith(expect.objectContaining({ html: expect.stringContaining('1 of 270 files') }));
   await vi.advanceTimersByTimeAsync(60_000);
@@ -81,8 +81,8 @@ it('starts first setup without an Update click and keeps its completed total vis
   content.innerHTML = String(vi.mocked(Swal.update).mock.lastCall?.[0].html);
   expect(Array.from(content.querySelectorAll('p'), line => line.textContent)).toEqual([
     '270 application files saved and verified.',
-    'EverythingEbooks is ready in this browser.',
-    'Bookmark everythingebooks.org to return to it, even offline.',
+    'Writer is ready in this browser.',
+    'Bookmark this page to return to it, even offline.',
   ]);
   confirm();
   expect(await result).toBe(true);

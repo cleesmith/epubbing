@@ -133,7 +133,7 @@ export const StorageWindow = () => {
 
       // Restore the verified backup without another confirmation.
       const importResult = await performImport(result.zip, () => {
-        showAlert('Close the other EverythingEbooks tabs so the reset can finish.', 'info');
+        showAlert('Close the other Writer tabs so the reset can finish.', 'info');
       }, setImportProgress);
       if (!importResult.success) {
         showAlert(_(importResult.error || 'Import failed'), 'error');

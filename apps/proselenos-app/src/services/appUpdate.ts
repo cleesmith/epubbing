@@ -161,7 +161,7 @@ export async function updateApp(isDark = false): Promise<void> {
       // Cancellation closes the dialog; a timeout leaves it visible.
       if (!checkingOpen) return;
       Swal.update({
-        title: 'Couldn’t check for updates', text: 'Please try again later. You can continue using EE.',
+        title: 'Couldn’t check for updates', text: 'Please try again later. You can continue using Writer.',
         icon: 'info', showConfirmButton: true, showCancelButton: false, confirmButtonText: 'OK',
       });
       await dialog;
@@ -170,7 +170,7 @@ export async function updateApp(isDark = false): Promise<void> {
     if (operation.signal.aborted) return;
     if (version === RELEASE_HASH) {
       Swal.update({
-        title: 'You’re up-to-date!', text: `EE ${RELEASE_HASH} is currently the newest version available.`,
+        title: 'You’re up-to-date!', text: `Writer ${RELEASE_HASH} is currently the newest version available.`,
         icon: 'success', showConfirmButton: true, showCancelButton: false, confirmButtonText: 'OK',
       });
       await dialog;

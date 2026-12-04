@@ -72,7 +72,7 @@ async function get(dbName: string, store: string, key: string): Promise<any> {
   } finally { db.close(); }
 }
 async function seed() {
-  localStorage.setItem('theme', 'dark');
+  localStorage.setItem('themeMode', 'dark');
   await put('AppFileSystem', 'files', { path: 'Books/book.epub', content: new Blob([bytes]) });
   await put('AppFileSystem', 'files', { path: 'Books/book.json', content: '{"title":"A book"}' });
   await put('AppFileSystem', 'manuscript', { key: 'chapter.xhtml', value: words });
@@ -87,7 +87,7 @@ async function seed() {
   markBackupChanged();
 }
 async function verifyRestored() {
-  expect(localStorage.getItem('theme')).toBe('dark');
+  expect(localStorage.getItem('themeMode')).toBe('dark');
   expect((await get('ProselenosLocal', 'manuscript', 'chapter.xhtml')).value).toBe(words);
   expect((await get('AppFileSystem', 'manuscript', 'chapter.xhtml')).value).toBe(words);
   const narration = (await get('AppFileSystem', 'manuscript', 'audio/voice.mp3')).value as Blob;
@@ -175,7 +175,7 @@ describe('import confirmation order', () => {
     selectBackup(new File(['damaged zip'], 'backup.zip'));
     const reset = vi.spyOn(indexedDB, 'deleteDatabase');
     expect(await pickAndValidateBackup(async () => true)).toEqual({
-      error: 'Could not verify this EverythingEbooks backup. No data has been reset.',
+      error: 'Could not verify this Writer backup. No data has been reset.',
     });
     expect(reset).not.toHaveBeenCalled();
     await verifyRestored();
@@ -339,4 +339,23 @@ describe('backup storage and browser paths', () => {
     expect(audio.type).toBe('audio/mpeg');
     expect(new Uint8Array(await audio.arrayBuffer())).toEqual(bytes);
   });
+});
+
+it('leaves other apps’ settings out of exports and intact during a legacy restore', async () => {
+  localStorage.setItem('other-app-setting', 'keep');
+  sessionStorage.setItem('other-tab-setting', 'keep');
+  localStorage.setItem('themeMode', 'dark');
+  const exported = await openBackupArchive(await exportAllData());
+  expect(exported.preferences['themeMode']).toBe('dark');
+  expect(exported.preferences).not.toHaveProperty('other-app-setting');
+  await exported.close();
+
+  const legacy = new JSZip();
+  legacy.file('manifest.json', JSON.stringify({ version: 1, app: 'EverythingEbooks', exportDate: '2026-11-24T12:00:00Z' }));
+  legacy.file('localStorage.json', JSON.stringify({ themeMode: 'light', 'other-app-setting': 'replace' }));
+  const archive = await openBackupArchive(await legacy.generateAsync({ type: 'blob' }));
+  expect((await performImport(archive)).success).toBe(true);
+  expect(localStorage.getItem('themeMode')).toBe('light');
+  expect(localStorage.getItem('other-app-setting')).toBe('keep');
+  expect(sessionStorage.getItem('other-tab-setting')).toBe('keep');
 });

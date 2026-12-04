@@ -71,7 +71,7 @@ export default function AboutModal({
             fontSize: '24px',
             fontWeight: '600'
           }}>
-            EverythingEbooks
+            Writer
           </h2>
           <StyledSmallButton onClick={onClose} theme={theme}>
             Close
@@ -129,7 +129,7 @@ export default function AboutModal({
               rel="noopener noreferrer"
               className="inline-flex items-center rounded-xl px-4 py-2 text-sm font-medium shadow hover:opacity-90 focus:outline-none focus:ring"
               style={{ backgroundColor: '#794bc4', color: '#fff' }}
-              aria-label="EverythingEbooks book"
+              aria-label="Everything Ebooks companion book"
             >
               Everything Ebooks the book
             </a>

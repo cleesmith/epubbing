@@ -17,12 +17,12 @@ export default function AboutHelpContent({ page }: { page: 'authors' | 'library'
       {page === 'authors' ? (
         <>
           <HelpSection title='Start your book in Authors'>
-            <p>Your ebook is your manuscript. EverythingEbooks opens in Authors, where you write, edit, and organize your book in EPUB form.</p>
+            <p>Your ebook is your manuscript. Writer opens in Authors, where you write, edit, and organize your book in EPUB form.</p>
             <p>Use File to choose:</p>
             <ul className='list-disc space-y-1 pl-5'>
               <li><strong>New EPUB</strong> — start a new ebook.</li>
               <li><strong>Import EPUB from your device</strong> — open an .epub file from your device.</li>
-              <li><strong>Edit EPUB from Library</strong> — work on a book already in your EE Library.</li>
+              <li><strong>Edit EPUB from Library</strong> — work on a book already in your Writer Library.</li>
               <li><strong>Import DOCX as EPUB</strong> — bring in a Word document.</li>
               <li><strong>Import PDF as EPUB</strong> — bring in text from a PDF.</li>
               <li><strong>Import manuscript.txt as EPUB</strong> — bring in a plain-text manuscript.</li>
@@ -35,16 +35,16 @@ export default function AboutHelpContent({ page }: { page: 'authors' | 'library'
             <p>Reopen Authors to return to the top of the last chapter or section you selected in your working copy.</p>
             <p>Edits save automatically in this browser as you type, in the full editor and Writing mode. Title Page fields and chapter or section headings save while you are still typing—no Return, Tab, or separate Save button needed.</p>
             <p>If browser storage cannot save an edit, keep this tab open and use Retry saving when the problem is resolved. Automatic saving is local to this browser; export ZIP backups regularly.</p>
-            <p>Click the chapter title above the editor to change it. EE includes that heading in both EPUB editions, so you do not need to repeat it inside the chapter text.</p>
+            <p>Click the chapter title above the editor to change it. Writer includes that heading in both EPUB editions, so you do not need to repeat it inside the chapter text.</p>
             <p>Scenecraft adds presentation and audio for the enhanced reader and web-ready export. Listen using the orange icon in Library or the exported web-ready book.</p>
             <p>No Matter sections are for your author notes. They remain in the Authors EPUB and enhanced reader, and are left out of the Booksellers EPUB and paperback PDFs.</p>
           </HelpSection>
 
           <HelpSection title='Save and read in your Library'>
-            <p>Click <strong>Save EPUB to Library</strong> to save your latest edits and a fresh copy in your EE Library. After a brief confirmation, the Booksellers EPUB opens at the chapter or section you were editing, even if it is empty. No Matter author notes are excluded; from those notes, the book opens at its title page instead.</p>
+            <p>Click <strong>Save EPUB to Library</strong> to save your latest edits and a fresh copy in your Writer Library. After a brief confirmation, the Booksellers EPUB opens at the chapter or section you were editing, even if it is empty. No Matter author notes are excluded; from those notes, the book opens at its title page instead.</p>
             <p>Authors stays open while you read. An existing Library tab is reused, or one opens if needed. This does not send your book to a bookseller.</p>
             <p><strong>Menu → Library</strong> leaves Authors without making a new Library copy. It closes the Authors tab when Library is already open, or takes this tab to Library otherwise. Authors finishes pending automatic saves before leaving. If you switch to an older Library tab yourself, use its reload arrow to see the latest saved books.</p>
-            <p>In Library, Ebook Plus offers the Booksellers EPUB for uploading to a bookseller and the Authors EPUB for keeping an editable EE copy, along with paperback PDF tools.</p>
+            <p>In Library, Ebook Plus offers the Booksellers EPUB for uploading to a bookseller and the Authors EPUB for keeping an editable copy, along with paperback PDF tools.</p>
             <p>Authors Menu also offers Cover, TXT, DOCX, and X-Ray. TXT and DOCX export your writing in those formats; X-Ray lets you look inside the EPUB.</p>
           </HelpSection>
         </>
@@ -82,7 +82,7 @@ export default function AboutHelpContent({ page }: { page: 'authors' | 'library'
       )}
 
       <HelpSection title='Your work stays in this browser'>
-        <p>EverythingEbooks is free, with no account, no cloud storage, and no tracking. Your writing and Library are stored in this browser on this device. Exports give you copies to keep or move elsewhere.</p>
+        <p>Writer is free, with no account, no cloud storage, and no tracking. Your writing and Library are stored in this browser on this device. Exports give you copies to keep or move elsewhere.</p>
         {page === 'authors' && <p>The sun/moon button changes the shared light/dark setting for Authors and Library. An already-open tab may need a reload to show the change.</p>}
       </HelpSection>
 
@@ -99,10 +99,10 @@ export default function AboutHelpContent({ page }: { page: 'authors' | 'library'
       </HelpSection>
 
       <HelpSection title='Work online or offline'>
-        <p>On your first visit while online, EverythingEbooks makes one attempt to prepare the app in this browser. The progress popup shows the files saved and verified. Its completion message stays visible until you choose OK. If preparation is interrupted, you can continue writing online; EE does not restart preparation on later visits.</p>
+        <p>On your first visit while online, Writer makes one attempt to prepare the app in this browser. The progress popup shows the files saved and verified. Its completion message stays visible until you choose OK. If preparation is interrupted, you can continue writing online; Writer does not restart preparation on later visits.</p>
         <p>The initial setup attempt is remembered in this browser. A different browser or cleared app storage needs its own initial setup.</p>
-        <p>Menu → Update App - xxxx in Authors or Library checks the published version only when you choose it. If you already have the newest version, You’re up-to-date! stays visible until you choose OK, without processing the application files again. If a different version is available, EE updates the app and prepares its offline files as usual. Choose OK on completion to reopen the updated app. A connection problem simply reports that the check could not finish; you can keep using EE and try later.</p>
-        <p>Once EE is set up in this browser, opening a bookmark or reconnecting does not run Update App or repeat preparation. Updates are your choice; you may keep using your installed release. The number beside Update App identifies the version currently open. Other EE tabs may need a reload after an update you choose. Bookmark everythingebooks.org to return in this same browser.</p>
+        <p>Menu → Update App - xxxx in Authors or Library checks the published version only when you choose it. If you already have the newest version, You’re up-to-date! stays visible until you choose OK, without processing the application files again. If a different version is available, Writer updates the app and prepares its offline files as usual. Choose OK on completion to reopen the updated app. A connection problem simply reports that the check could not finish; you can keep using Writer and try later.</p>
+        <p>Once Writer is set up in this browser, opening a bookmark or reconnecting does not run Update App or repeat preparation. Updates are your choice; you may keep using your installed release. The number beside Update App identifies the version currently open. Other Writer tabs may need a reload after an update you choose. Bookmark this page to return in this same browser.</p>
       </HelpSection>
     </div>
   );
