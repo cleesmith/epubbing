@@ -6,6 +6,7 @@
 // No PlateJS conversion needed - XHTML is ready to embed in EPUB.
 
 import JSZip from 'jszip';
+import { titlePageContent, titlePageCreditCss, type Contributor } from './title-page-fields';
 import { ManuscriptSettings, WorkingCopyMeta, WorkingCopySection, SceneCraftConfig } from '@/services/manuscriptStorage';
 import { xhtmlToPlainText } from './plateXhtml';
 import { rewriteSectionReferences, restoreDocumentVocabulary, parseXhtmlFragment, serializeChildren } from './epub-content';
@@ -184,6 +185,8 @@ export async function generateEpubFromWorkingCopy(
     title: meta.title || 'Untitled',
     displayTitle: meta.title || 'Untitled',
     subtitle: meta.subtitle || '',
+    contributors: meta.contributors,
+    publisherLogo: meta.publisherLogo,
     author: meta.author || 'Unknown Author',
     publisher: meta.publisher || 'Independent Publisher',
     aboutAuthor: '', // Could add to WorkingCopyMeta later
@@ -196,6 +199,9 @@ export async function generateEpubFromWorkingCopy(
   };
 
   // Convert inline images to Uint8Array format (do this first so we can check for cover image)
+  if (meta.publisherLogo && !images?.some(image => image.filename === meta.publisherLogo)) {
+    throw new Error('The publisher logo could not be read. Replace or remove it on the Title Page and try again.');
+  }
   const inlineImages: Array<{filename: string, data: Uint8Array}> = [];
   if (images && images.length > 0) {
     for (const img of images) {
@@ -659,38 +665,17 @@ function processMarkdown(text: string): string {
  * Create title page HTML
  */
 function createTitlePage(metadata: any): string {
-  const upperTitle = metadata.displayTitle.toUpperCase();
-
-  // Add subtitle element if present
-  const subtitleHTML = metadata.subtitle
-    ? `\n    <p class="book-subtitle">${escapeHtml(metadata.subtitle)}</p>`
-    : '';
-
-  let content = `    <h1 class="book-title">${escapeHtml(upperTitle)}</h1>${subtitleHTML}
-    <p class="book-author">${escapeHtml(metadata.author)}</p>
-    <p class="book-publisher">${escapeHtml(metadata.publisher || 'Independent Publisher')}</p>`;
+  const logoSrc = metadata.publisherLogo && 'images/' + encodeURIComponent(metadata.publisherLogo);
+  let content = titlePageContent(metadata, logoSrc);
   if (metadata.titlePageXhtml) {
-    // Keep imported title-page text such as translator/edition credits. For
-    // EE's own template, continue reflecting explicit metadata-form changes.
     const root = parseXhtmlFragment(metadata.titlePageXhtml);
-    const ownTitle = root.querySelector('section.title-page > .book-title');
-    if (ownTitle) {
-      ownTitle.textContent = upperTitle;
-      const page = ownTitle.parentElement!;
-      for (const [selector, value] of [
-        ['.book-author', metadata.author],
-        ['.book-publisher', metadata.publisher || 'Independent Publisher'],
-        ['.book-subtitle', metadata.subtitle || ''],
-      ]) {
-        const element = page.querySelector(selector);
-        if (element) element.textContent = value;
-        else if (selector === '.book-subtitle' && value) {
-          const subtitle = root.ownerDocument.createElementNS('http://www.w3.org/1999/xhtml', 'p');
-          subtitle.setAttribute('class', 'book-subtitle');
-          subtitle.textContent = value;
-          ownTitle.after(subtitle);
-        }
+    const heading = root.querySelector('section.title-page > .book-title');
+    if (heading) {
+      const page = heading.parentElement!;
+      for (const node of Array.from(page.children)) {
+        if (node.matches('.book-author,.book-contributor,.book-subtitle,.book-publisher,.publisher-mark')) node.remove();
       }
+      heading.replaceWith(...Array.from(parseXhtmlFragment(content).childNodes));
     }
     content = serializeChildren(root);
   }
@@ -1068,9 +1053,16 @@ function createEpub3ContentOPF(
     <dc:identifier id="BookId">${bookId}</dc:identifier>
     <dc:title id="book-title">${escapeHtml(metadata.displayTitle)}</dc:title>${metadata.subtitle?.trim() ? `
     <meta refines="#book-title" property="title-type">main</meta>
-    <dc:title id="book-subtitle">${escapeHtml(metadata.subtitle.trim())}</dc:title>
+    <dc:title id="book-subtitle">${escapeHtml(metadata.subtitle.trim().replace(/\s+/g, ' '))}</dc:title>
     <meta refines="#book-subtitle" property="title-type">subtitle</meta>` : ''}
-    <dc:creator>${escapeHtml(metadata.author)}</dc:creator>
+    <dc:creator id="primary-author">${escapeHtml(metadata.author)}</dc:creator>
+    <meta refines="#primary-author" property="role" scheme="marc:relators">aut</meta>${(metadata.contributors || []).filter((person: Contributor) => person.name.trim()).map((person: Contributor, index: number) => {
+      const tag = person.role === 'author' ? 'dc:creator' : 'dc:contributor';
+      const id = 'credit-' + (index + 1);
+      return `
+    <${tag} id="${id}">${escapeHtml(person.name)}</${tag}>
+    <meta refines="#${id}" property="role" scheme="marc:relators">${person.role === 'author' ? 'aut' : 'ill'}</meta>`;
+    }).join('')}
     <dc:language>${metadata.language}</dc:language>
     <dc:publisher>${escapeHtml(metadata.publisher || 'Independent Publisher')}</dc:publisher>
     <dc:description>${escapeHtml(metadata.description)}</dc:description>
@@ -1261,6 +1253,13 @@ body {
   letter-spacing: 0.1em;
 }
 
+${titlePageCreditCss}
+.title-page .publisher-mark {
+  text-align: center;
+  text-indent: 0;
+  margin: 2em 0 0;
+}
+.title-page .publisher-mark + .book-publisher { padding-top: 0; margin-top: 0.5em; }
 .book-subtitle {
   text-align: center;
   font-size: 1.1em;

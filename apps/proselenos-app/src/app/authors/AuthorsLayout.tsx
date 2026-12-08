@@ -58,6 +58,7 @@ import {
   rememberWorkingSection,
   startingWorkingSection,
   saveFullWorkingCopy,
+  saveImportedImages,
   replaceTextWorkingCopy,
   deleteSection,
   saveWorkingCopyMeta,
@@ -73,6 +74,7 @@ import {
   saveManuscriptMeta,
   WorkingCopyMeta,
   saveManuscriptImage,
+  getPublisherLogo,
   deleteManuscriptImage,
   getAllManuscriptImages,
   saveManuscriptAudio,
@@ -614,13 +616,7 @@ export default function AuthorsLayout({
           await clearWorkingCopy();
 
           // Save extracted inline images to IndexedDB
-          const imageIds: string[] = [];
-          if (parsed.images && parsed.images.length > 0) {
-            for (const img of parsed.images) {
-              await saveManuscriptImage(img.filename, img.blob);
-              imageIds.push(img.filename);
-            }
-          }
+          const imageIds = await saveImportedImages(parsed);
 
           // Save extracted audio files to IndexedDB
           if (parsed.audios && parsed.audios.length > 0) {
@@ -637,6 +633,8 @@ export default function AuthorsLayout({
             author: parsed.author,
             language: parsed.language,
             subtitle: parsed.subtitle,
+            contributors: parsed.contributors,
+            publisherLogo: parsed.publisherLogo,
             publisher: parsed.publisher,
             rights: parsed.rights,
             coverImage: parsed.coverImage,
@@ -1476,9 +1474,9 @@ export default function AuthorsLayout({
   const handleContentChange = (xhtml: string) => editSection({ xhtml });
   const handleTitleChange = (title: string) => editSection({ title });
 
-  const handleBookMetadataChange = (metadata: BookMetadata) => {
+  const handleBookMetadataChange = (metadata: BookMetadata, logoFile?: Blob) => {
     if (!epubRef.current || !selectedSectionId) return;
-    autosave.enqueue({ kind: 'title-page', id: selectedSectionId, fields: metadata });
+    autosave.enqueue({ kind: 'title-page', id: selectedSectionId, fields: metadata, ...(logoFile ? { logoFile } : {}) });
     setBookMeta(current => current ? { ...current, ...metadata } : current);
     const xhtml = createSavedTitlePage(metadata);
     setEpub(current => current ? { ...current, ...metadata, sections: current.sections.map(section =>
@@ -1530,6 +1528,10 @@ export default function AuthorsLayout({
 
       // 6. Fetch images fresh from IndexedDB to ensure we have any newly uploaded images
       const freshImages = await getAllManuscriptImages();
+      if (meta.publisherLogo && !freshImages.some(img => img.filename === meta.publisherLogo)) {
+        const logo = await getPublisherLogo(meta.publisherLogo);
+        if (logo) freshImages.push({ filename: meta.publisherLogo, blob: logo });
+      }
 
       // 7. Generate EPUB (include inline images and audio files)
       const freshAudios = await getAllManuscriptAudios();
@@ -1778,6 +1780,8 @@ export default function AuthorsLayout({
             metadata={{
               title: bookMeta?.title ?? epub?.title ?? '',
               subtitle: bookMeta?.subtitle ?? '',
+              contributors: bookMeta?.contributors,
+              publisherLogo: bookMeta?.publisherLogo,
               author: bookMeta?.author ?? epub?.author ?? '',
               publisher: bookMeta?.publisher ?? '',
             }}

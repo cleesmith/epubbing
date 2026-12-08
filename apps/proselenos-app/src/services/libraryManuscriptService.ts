@@ -13,7 +13,7 @@ import type { SceneCraftConfig } from '@/services/manuscriptStorage';
 
 // ─── Types ──────────────────────────────────────────────────
 
-export interface LibraryManuscriptMeta {
+export interface LibraryManuscriptMeta extends Pick<ParsedEpub, 'contributors' | 'publisherLogo'> {
   title: string;
   author: string;
   language: string;
@@ -164,6 +164,8 @@ export async function saveLibraryManuscript(parsed: ParsedEpub): Promise<void> {
     author: parsed.author,
     language: parsed.language,
     subtitle: parsed.subtitle,
+    contributors: parsed.contributors,
+    publisherLogo: parsed.publisherLogo,
     publisher: parsed.publisher,
     coverImageId,
     sections: sectionMetas,

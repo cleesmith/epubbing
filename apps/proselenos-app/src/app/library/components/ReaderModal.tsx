@@ -4,6 +4,7 @@ import React from 'react';
 import dynamic from 'next/dynamic';
 import { useSettingsStore } from '@/store/settingsStore';
 import Spinner from '@/components/Spinner';
+import { BOOKSELLER_TEMP_HASH } from '@/services/booksellerReader';
 
 // Dynamic import - reader code only loads when needed
 // Once loaded, it's cached for offline use
@@ -33,6 +34,8 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookHash, onClose }) => {
   return (
     <div className='fixed inset-0 z-50 bg-base-100'>
       <ReaderContent
+        key={bookHash}
+        openAuthorsCopy={bookHash !== BOOKSELLER_TEMP_HASH}
         ids={bookHash}
         settings={settings}
         onClose={onClose}

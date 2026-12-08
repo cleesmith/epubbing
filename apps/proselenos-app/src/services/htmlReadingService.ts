@@ -147,6 +147,8 @@ export async function openBookAsHtml(
     coverImageDataUrl,
     publisher: parsed.publisher,
     subtitle: parsed.subtitle,
+    contributors: parsed.contributors,
+    publisherLogo: parsed.publisherLogo,
   });
 
   // 7. Open in new tab

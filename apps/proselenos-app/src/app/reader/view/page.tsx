@@ -2,24 +2,15 @@
 
 import { useState, useEffect, useRef } from 'react';
 import FullBookView from './FullBookView';
+import type { LibraryManuscriptMeta } from '@/services/libraryManuscriptService';
 import type { SceneCraftConfig } from '@/services/manuscriptStorage';
 
 // ─── Types matching libraryManuscriptService store layout ────
 
-interface LibraryManuscriptMeta {
-  title: string;
-  author: string;
-  sections: Array<{
-    id: string;
-    title: string;
-    sceneCraftConfig?: SceneCraftConfig;
-  }>;
-  coverImageId: string | null;
-}
-
 interface LoadedData {
   bookTitle: string;
   bookAuthor: string;
+  titleFields: Pick<LibraryManuscriptMeta, 'contributors' | 'subtitle' | 'publisherLogo' | 'publisher'>;
   sections: Array<{
     title: string;
     xhtml: string;
@@ -178,6 +169,7 @@ export default function ReaderViewPage() {
         setData({
           bookTitle: meta.title,
           bookAuthor: meta.author,
+          titleFields: { subtitle: meta.subtitle, contributors: meta.contributors, publisherLogo: meta.publisherLogo, publisher: meta.publisher },
           sections,
           imageUrls,
           audioUrls,
@@ -234,6 +226,7 @@ export default function ReaderViewPage() {
     <FullBookView
       bookTitle={data.bookTitle}
       bookAuthor={data.bookAuthor}
+      titleFields={data.titleFields}
       sections={data.sections}
       imageUrls={data.imageUrls}
       audioUrls={data.audioUrls}

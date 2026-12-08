@@ -10,8 +10,10 @@ import { Document, Page, Text, View, Image, StyleSheet, pdf } from 'book-pdf';
 import JSZip from 'jszip';
 import {
   getSpineItems,
+  resolveTitlePageText,
   extractChapters,
   noHyphenation,
+  renderPdfTitlePage,
   stripChapterHeading,
   type PdfOptions,
   type ChapterData,
@@ -54,16 +56,6 @@ const styles = StyleSheet.create({
     color: 'grey',
   },
   // Title page
-  titlePage: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  // Title + subtitle stay together; the gap to the author lives here
-  titleBlock: {
-    alignSelf: 'stretch',
-    marginBottom: 100,
-  },
   bookTitle: {
     fontSize: 26,
     fontFamily: 'EBGaramond',
@@ -82,12 +74,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontStyle: 'italic',
     textAlign: 'center',
-    marginTop: 25,
   },
   bookPublisher: {
     fontSize: 11,
     textAlign: 'center',
-    marginTop: 50,
   },
   // Copyright page
   copyrightPage: {
@@ -383,18 +373,7 @@ export const BookDocument5x8: React.FC<{
         }} />
 
         {/* Title Page — title, subtitle, author, publisher are never hyphenated */}
-        <View style={styles.titlePage}>
-          <View style={styles.titleBlock}>
-            <Text style={styles.bookTitle} hyphenationCallback={noHyphenation}>{options.title}</Text>
-            {options.subtitle && (
-              <Text style={styles.bookSubtitle} hyphenationCallback={noHyphenation}>{options.subtitle}</Text>
-            )}
-          </View>
-          <Text style={styles.bookAuthor} hyphenationCallback={noHyphenation}>{options.author}</Text>
-          {options.publisher && (
-            <Text style={styles.bookPublisher} hyphenationCallback={noHyphenation}>{options.publisher}</Text>
-          )}
-        </View>
+        {renderPdfTitlePage(options, styles, PAGE_H - 2 * PAD_Y)}
 
         {/* Copyright Page — only if the epub has one */}
         {options.copyrightHtml && (
@@ -441,6 +420,7 @@ export async function generatePdfFromEpub5x8(
 
   const zip = await JSZip.loadAsync(epubData);
   const spinePaths = await getSpineItems(zip);
+  options = { ...options, ...await resolveTitlePageText(zip, spinePaths, options) };
   const chapters = await extractChapters(zip, spinePaths);
 
   if (chapters.length === 0) {

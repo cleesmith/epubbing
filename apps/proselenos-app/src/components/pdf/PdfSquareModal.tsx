@@ -102,10 +102,8 @@ const PdfSquareModal: React.FC<PdfSquareModalProps> = ({ book, bookMeta, isOpen,
 
         resetElementKeyCounter();
         const options: PdfOptions = {
-          title: titlePage.title,
-          subtitle: titlePage.subtitle,
+          ...titlePage,
           author: book.author || 'Unknown',
-          publisher: titlePage.publisher,
           copyrightHtml: copyrightHtml ?? undefined,
         };
 

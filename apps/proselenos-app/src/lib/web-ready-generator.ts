@@ -6,12 +6,13 @@
 // CSS/JS constants mirror html-generator.ts — keep in sync if originals change.
 
 import JSZip from 'jszip';
+import { webTitlePage, titlePageCredits, titlePageCreditCss, type TitlePageFields } from './title-page-fields';
 import { VISUAL_NARRATIVE_CSS } from './visual-narrative-css';
 import type { SceneCraftConfig } from '@/services/manuscriptStorage';
 
 // ── Public interfaces ─────────────────────────────────────────────────────
 
-export interface WebReadyOptions {
+export interface WebReadyOptions extends Pick<TitlePageFields, 'contributors' | 'publisherLogo'> {
   title: string;
   author: string;
   year?: string;
@@ -108,7 +109,7 @@ export async function generateWebReadyZip(options: WebReadyOptions): Promise<Blo
 
   const html = buildIndexHtml({
     title, author, year, sections, isDarkMode,
-    coverFilename, subtitle, publisher,
+    coverFilename, subtitle, publisher, contributors: options.contributors, publisherLogo: options.publisherLogo,
     imageMap, audioMap,
   });
 
@@ -119,7 +120,7 @@ export async function generateWebReadyZip(options: WebReadyOptions): Promise<Blo
   if (hasSceneCraft) {
     const autoplayHtml = buildAutoplayHtml({
       title, author, year, sections, isDarkMode,
-      coverFilename, subtitle, publisher,
+      coverFilename, subtitle, publisher, contributors: options.contributors, publisherLogo: options.publisherLogo,
       imageMap, audioMap,
     });
     folder.file('autoplay.html', autoplayHtml, { compression: 'DEFLATE' });
@@ -128,7 +129,7 @@ export async function generateWebReadyZip(options: WebReadyOptions): Promise<Blo
   // Always generate Edge Read Aloud version (clean TTS-friendly HTML)
   const edgeHtml = buildEdgeHtml({
     title, author, year, sections, isDarkMode,
-    coverFilename, subtitle, publisher,
+    coverFilename, subtitle, publisher, contributors: options.contributors, publisherLogo: options.publisherLogo,
     imageMap, audioMap,
   });
   folder.file('autoplay-via-edge.html', edgeHtml, { compression: 'DEFLATE' });
@@ -141,7 +142,7 @@ let globalEnlargeCounter = 0;
 
 // ── Internal: build the full HTML string ──────────────────────────────────
 
-export interface BuildHtmlOptions {
+export interface BuildHtmlOptions extends Pick<TitlePageFields, 'contributors' | 'publisherLogo'> {
   title: string;
   author: string;
   year: string;
@@ -155,7 +156,7 @@ export interface BuildHtmlOptions {
 }
 
 function buildIndexHtml(opts: BuildHtmlOptions): string {
-  const { title, author, year, sections, isDarkMode, coverFilename, subtitle, publisher, imageMap, audioMap } = opts;
+  const { title, author, year, sections, isDarkMode, coverFilename, imageMap, audioMap } = opts;
 
   // Reset the global enlarge counter for each new HTML build
   globalEnlargeCounter = 0;
@@ -238,7 +239,7 @@ ${tocEntries.map(entry => `      <div class="toc-item"><p class="toc-content"><a
 
   // Prepend cover and title page
   const coverHtml = generateCoverHtml(title, author, coverFilename);
-  const titlePageHtml = generateTitlePageHtml(title, author, subtitle, publisher);
+  const titlePageHtml = renderWebTitlePage(opts);
   sectionHtmls.unshift(titlePageHtml);
   sectionHtmls.unshift(coverHtml);
 
@@ -322,7 +323,7 @@ ${sceneCraftJsBlock}
 // ── Autoplay variant: passive viewer with auto-scroll ─────────────────────
 
 export function buildAutoplayHtml(opts: BuildHtmlOptions): string {
-  const { title, author, year, sections, isDarkMode, coverFilename, subtitle, publisher, imageMap, audioMap } = opts;
+  const { title, author, year, sections, isDarkMode, coverFilename, imageMap, audioMap } = opts;
 
   // Reset the global enlarge counter for each new HTML build
   globalEnlargeCounter = 0;
@@ -405,7 +406,7 @@ ${tocEntries.map(entry => `      <div class="toc-item"><p class="toc-content"><a
 
   // Prepend cover and title page
   const coverHtml = generateCoverHtml(title, author, coverFilename);
-  const titlePageHtml = generateTitlePageHtml(title, author, subtitle, publisher);
+  const titlePageHtml = renderWebTitlePage(opts);
   sectionHtmls.unshift(titlePageHtml);
   sectionHtmls.unshift(coverHtml);
 
@@ -485,7 +486,7 @@ ${sceneCraftJsBlock}
 // ── Edge Read Aloud version ───────────────────────────────────────────────
 
 export function buildEdgeHtml(opts: BuildHtmlOptions): string {
-  const { title, author, year, sections, isDarkMode, subtitle, publisher, imageMap } = opts;
+  const { title, author, year, sections, isDarkMode, subtitle, imageMap } = opts;
 
   globalEnlargeCounter = 0;
 
@@ -539,12 +540,12 @@ ${contentHtml}
   }
 
   // Prepend title page and spoken intro — no cover (no TOC — Edge reads it aloud)
-  const titlePageHtml = generateTitlePageHtml(title, author, subtitle, publisher);
-  const subtitleHtml = subtitle ? `\n    <p style="text-indent:0;text-align:center">${escapeHtml(subtitle)}</p>` : '';
+  const titlePageHtml = renderWebTitlePage(opts);
+  const subtitleHtml = subtitle ? `\n    <p style="text-indent:0;text-align:center">${subtitle.split(/\r\n?|\n/).map(escapeHtml).join('<br/>')}</p>` : '';
   const spokenIntro = `
   <section class="chapter">
     <h1>${escapeHtml(title)}</h1>${subtitleHtml}
-    <p style="text-indent:0;text-align:center">Written by ${escapeHtml(author)}.</p>
+    ${titlePageCredits(opts).map(line => `<p style="text-indent:0;text-align:center">${escapeHtml(line)}</p>`).join('')}
   </section>`;
   sectionHtmls.unshift(titlePageHtml);
 
@@ -1312,19 +1313,11 @@ function generateCoverHtml(
   </section>`;
 }
 
-function generateTitlePageHtml(
-  title: string, author: string, subtitle?: string, publisher?: string
-): string {
-  const subtitleHtml = subtitle
-    ? `\n    <p class="book-subtitle">${escapeHtml(subtitle)}</p>` : '';
-  return `
-  <section class="title-page">
-    <p class="book-title">${escapeHtml(title.toUpperCase())}</p>${subtitleHtml}
-    <p class="book-author">${escapeHtml(author)}</p>
-    <p class="book-publisher">${escapeHtml(publisher || 'Independent Publisher')}</p>
-  </section>`;
+function renderWebTitlePage(opts: BuildHtmlOptions): string {
+  const name = opts.publisherLogo;
+  const src = name && 'images/' + encodeURIComponent(opts.imageMap?.get(name) ?? name);
+  return webTitlePage(opts, src);
 }
-
 // ── CSS/JS constants (copied from html-generator.ts) ──────────────────────
 
 const EPUB_BASE_CSS = `/* Writer — EPUB-matching base styles */
@@ -1368,6 +1361,13 @@ body {
   letter-spacing: 0.1em;
 }
 
+${titlePageCreditCss}
+.title-page .publisher-mark {
+  text-align: center;
+  text-indent: 0;
+  margin: 2em 0 0;
+}
+.title-page .publisher-mark + .book-publisher { padding-top: 0; margin-top: 0.5em; }
 .book-subtitle {
   text-align: center;
   font-size: 1.1em;

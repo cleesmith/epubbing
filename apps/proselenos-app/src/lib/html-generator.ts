@@ -1,3 +1,4 @@
+import { webTitlePage, titlePageCreditCss, type TitlePageFields } from './title-page-fields';
 import { appPath } from '@/utils/app-path';
 // apps/proselenos-app/src/lib/html-generator.ts
 
@@ -8,7 +9,7 @@ import { appPath } from '@/utils/app-path';
 import { VISUAL_NARRATIVE_CSS } from './visual-narrative-css';
 import type { SceneCraftConfig } from '@/services/manuscriptStorage';
 
-export interface HtmlGeneratorOptions {
+export interface HtmlGeneratorOptions extends Pick<TitlePageFields, 'contributors' | 'publisherLogo'> {
   title: string;
   author: string;
   year?: string;
@@ -223,6 +224,13 @@ body {
   letter-spacing: 0.1em;
 }
 
+${titlePageCreditCss}
+.title-page .publisher-mark {
+  text-align: center;
+  text-indent: 0;
+  margin: 2em 0 0;
+}
+.title-page .publisher-mark + .book-publisher { padding-top: 0; margin-top: 0.5em; }
 .book-subtitle {
   text-align: center;
   font-size: 1.1em;
@@ -1456,28 +1464,11 @@ function generateCoverHtml(
 }
 
 /**
- * Generate title page HTML from metadata.
- * Mirrors EPUB's createTitlePage() using the same CSS classes from EPUB_BASE_CSS.
- */
-function generateTitlePageHtml(
-  title: string, author: string, subtitle?: string, publisher?: string
-): string {
-  const subtitleHtml = subtitle
-    ? `\n    <p class="book-subtitle">${escapeHtml(subtitle)}</p>` : '';
-  return `
-  <section class="title-page">
-    <p class="book-title">${escapeHtml(title.toUpperCase())}</p>${subtitleHtml}
-    <p class="book-author">${escapeHtml(author)}</p>
-    <p class="book-publisher">${escapeHtml(publisher || 'Independent Publisher')}</p>
-  </section>`;
-}
-
-/**
  * Generate a complete single-page HTML file from manuscript sections.
  * HTML structure and CSS match the EPUB output from epub-generator.ts.
  */
 export function generateHtmlFromSections(options: HtmlGeneratorOptions): string {
-  const { title, author, year = new Date().getFullYear().toString(), sections, isDarkMode = true, mediaDataUrls, coverImageDataUrl, subtitle, publisher } = options;
+  const { title, author, year = new Date().getFullYear().toString(), sections, isDarkMode = true, mediaDataUrls, coverImageDataUrl } = options;
 
   // Build section HTML array (instead of one big string we split later)
   const sectionHtmls: string[] = [];
@@ -1561,7 +1552,7 @@ ${tocEntries.map(entry => `      <div class="toc-item"><p class="toc-content"><a
 
   // Prepend cover and title page (generated from metadata, like EPUB)
   const coverHtml = generateCoverHtml(title, author, coverImageDataUrl);
-  const titlePageHtml = generateTitlePageHtml(title, author, subtitle, publisher);
+  const titlePageHtml = webTitlePage(options, options.publisherLogo ? mediaDataUrls?.['images/' + options.publisherLogo] : undefined);
   sectionHtmls.unshift(titlePageHtml);
   sectionHtmls.unshift(coverHtml);
 

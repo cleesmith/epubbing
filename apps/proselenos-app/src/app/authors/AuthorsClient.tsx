@@ -13,7 +13,7 @@ import BookInfoModal from './BookInfoModal';
 import LibraryBooksModal from './LibraryBooksModal';
 import CoverModal from './CoverModal';
 import ManuscriptXrayModal from '@/components/xray/ManuscriptXrayModal';
-import { loadAppSettings, saveAppSettings, clearWorkingCopy, saveFullWorkingCopy, saveManuscriptImage, saveManuscriptAudio, saveWorkingCopyMeta, loadWorkingCopyMeta } from '@/services/manuscriptStorage';
+import { loadAppSettings, saveAppSettings, clearWorkingCopy, saveFullWorkingCopy, saveImportedImages, saveManuscriptAudio, saveWorkingCopyMeta, loadWorkingCopyMeta } from '@/services/manuscriptStorage';
 import { parseEpub } from '@/services/epubService';
 import { Book } from '@/types/book';
 import { getLocalBookFilename } from '@/utils/book';
@@ -153,13 +153,7 @@ export default function AuthorsClient() {
       await clearWorkingCopy();
 
       // Save extracted inline images to IndexedDB
-      const imageIds: string[] = [];
-      if (parsed.images && parsed.images.length > 0) {
-        for (const img of parsed.images) {
-          await saveManuscriptImage(img.filename, img.blob);
-          imageIds.push(img.filename);
-        }
-      }
+      const imageIds = await saveImportedImages(parsed);
 
       // Save extracted audio files to IndexedDB
       if (parsed.audios && parsed.audios.length > 0) {
@@ -175,6 +169,8 @@ export default function AuthorsClient() {
         author: parsed.author,
         language: parsed.language,
         subtitle: parsed.subtitle,
+        contributors: parsed.contributors,
+        publisherLogo: parsed.publisherLogo,
         publisher: parsed.publisher,
         rights: parsed.rights,
         coverImage: parsed.coverImage,

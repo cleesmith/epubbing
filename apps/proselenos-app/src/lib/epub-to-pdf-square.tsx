@@ -9,8 +9,9 @@ import { Document, Page, Text, View, Image, StyleSheet, pdf } from 'book-pdf';
 import JSZip from 'jszip';
 import {
   getSpineItems,
+  resolveTitlePageText,
   extractChapters,
-  noHyphenation,
+  renderPdfTitlePage,
   type PdfOptions,
   type ChapterData,
 } from './epub-to-pdf';
@@ -62,16 +63,6 @@ const styles = StyleSheet.create({
     lineHeight: 1.4,
   },
   // Title page
-  titlePage: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  // Title + subtitle stay together; the gap to the author lives here
-  titleBlock: {
-    alignSelf: 'stretch',
-    marginBottom: 120,
-  },
   bookTitle: {
     fontSize: 40,
     fontFamily: 'EBGaramond',
@@ -92,13 +83,11 @@ const styles = StyleSheet.create({
     fontFamily: 'EBGaramond',
     fontStyle: 'italic',
     textAlign: 'center',
-    marginTop: 30,
   },
   bookPublisher: {
     fontSize: 20,
     fontFamily: 'EBGaramond',
     textAlign: 'center',
-    marginTop: 40,
   },
   // Copyright page
   copyrightPage: {
@@ -411,18 +400,7 @@ export const BookDocumentSquare: React.FC<{
       {/* Page 1 (recto): Title Page — title, subtitle, author, publisher
           are never hyphenated */}
       <Page size={[612, 612]} style={styles.pageOdd}>
-        <View style={styles.titlePage}>
-          <View style={styles.titleBlock}>
-            <Text style={styles.bookTitle} hyphenationCallback={noHyphenation}>{options.title}</Text>
-            {options.subtitle && (
-              <Text style={styles.bookSubtitle} hyphenationCallback={noHyphenation}>{options.subtitle}</Text>
-            )}
-          </View>
-          <Text style={styles.bookAuthor} hyphenationCallback={noHyphenation}>{options.author}</Text>
-          {options.publisher && (
-            <Text style={styles.bookPublisher} hyphenationCallback={noHyphenation}>{options.publisher}</Text>
-          )}
-        </View>
+        {renderPdfTitlePage(options, styles, 612 - 2 * 27)}
       </Page>
 
       {/* Page 2 (verso): Blank — satisfies KDP's title-page convention
@@ -476,6 +454,7 @@ export async function generatePdfFromEpubSquare(
 
   const zip = await JSZip.loadAsync(epubData);
   const spinePaths = await getSpineItems(zip);
+  options = { ...options, ...await resolveTitlePageText(zip, spinePaths, options) };
   const chapters = await extractChapters(zip, spinePaths);
 
   if (chapters.length === 0) {

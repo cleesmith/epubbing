@@ -217,3 +217,19 @@ it.each(['EPUB', 'text'])('starts a replacement %s on its Title Page despite reu
   await openAuthors();
   expect(screen.getByLabelText('Title')).toHaveProperty('value', 'Another book');
 });
+
+it('publishes a picked logo, contributor edits and subtitle breaks before leaving the field', async () => {
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:logo', revokeObjectURL: () => {} }));
+  await openAuthors();
+  const file = new File([Uint8Array.of(137, 80, 78, 71)], 'mark.png', { type: 'image/png' });
+  fireEvent.change(screen.getByLabelText('Publisher logo file'), { target: { files: [file] } });
+  fireEvent.click(screen.getByRole('button', { name: '+ Add contributor' }));
+  fireEvent.change(screen.getByLabelText('Role for contributor 1'), { target: { value: 'illustrator' } });
+  fireEvent.change(screen.getByLabelText('Contributor 1 name'), { target: { value: 'Clee Smith' } });
+  fireEvent.change(screen.getByLabelText('Subtitle'), { target: { value: 'Page line one\nPage line two' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save EPUB to Library' }));
+  await waitFor(() => expect(generateEpubFromWorkingCopy).toHaveBeenCalledOnce());
+  const [meta, , , images] = vi.mocked(generateEpubFromWorkingCopy).mock.calls[0]!;
+  expect(meta).toMatchObject({ subtitle: 'Page line one\nPage line two', contributors: [{ role: 'illustrator', name: 'Clee Smith' }] });
+  expect(images?.map(i => i.filename)).toContain(meta.publisherLogo);
+});

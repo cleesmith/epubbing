@@ -35,6 +35,7 @@ Books enter through Authors. **Save EPUB to Library** saves a fresh copy in Libr
 
 Select the **Title Page** or a section in the sidebar to edit it. Add and arrange chapters, front matter, and back matter as your book takes shape.
 
+- On the **Title Page**, press **Return** in **Subtitle** to choose where a new line begins. **+ Add contributor** credits another author or illustrator. **Choose logo** places a PNG or JPEG above the publisher name. These details carry into your EPUBs and paperback interiors.
 - The **full editor** provides formatting and images.
 - Reopen Authors to return to the top of the last chapter or section you selected in your working copy.
 - **Writing mode** gives you distraction-free writing for the current chapter or section. Press **Escape** to return. Sections with attached audio use the full editor.

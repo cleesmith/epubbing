@@ -5,6 +5,7 @@
 // PlateJS conversion happens only when editor loads a section.
 
 import JSZip from 'jszip';
+import { subtitleText, type Contributor } from '@/lib/title-page-fields';
 import { extractEpubBody, containsOnlyNavigation, rewriteResourceReferences } from '@/lib/epub-content';
 import { ElementType, normalizeElementType } from '@/app/authors/elementTypes';
 import type { SceneCraftConfig } from '@/services/manuscriptStorage';
@@ -26,6 +27,8 @@ export interface ParsedEpub {
   language: string;
   publisher?: string;
   subtitle?: string;
+  contributors?: Contributor[];
+  publisherLogo?: string;
   rights?: string;
   coverImage: Blob | null;
   sections: ParsedSection[];
@@ -83,7 +86,7 @@ export async function parseEpub(file: File): Promise<ParsedEpub> {
     throw new Error(`Invalid epub: missing ${rootfilePath}`);
   }
 
-  const { title, author, language, publisher, rights, subtitle: opfSubtitle, manifest, spine, coverImageId } = parseContentOpf(contentOpf);
+  const { title, author, contributors, language, publisher, rights, subtitle: opfSubtitle, manifest, spine, coverImageId } = parseContentOpf(contentOpf);
 
   // Extract SceneCraft meta.json if present (embedded by generateEPUB)
   let sceneCraftMeta: { sections: Array<{ id: string; title: string; type?: string; sceneCraftConfig?: SceneCraftConfig }> } | null = null;
@@ -291,18 +294,11 @@ export async function parseEpub(file: File): Promise<ParsedEpub> {
   // Rebuild sections array with protected sections first (no cover section)
   const orderedSections = [titlePageSection, copyrightSection, ...otherSections];
 
-  // Older EverythingEbooks files stored the subtitle only on the title page.
-  // Prefer explicit EPUB metadata, retaining the older title-page fallback.
-  let subtitle = opfSubtitle || undefined;
-  const titlePageSec = orderedSections.find(s => s.type === 'title-page');
-  if (!subtitle && titlePageSec) {
-    const tpParser = new DOMParser();
-    const tpDoc = tpParser.parseFromString(`<body>${titlePageSec.xhtml}</body>`, 'text/html');
-    const subtitleEl = tpDoc.querySelector('.book-subtitle');
-    if (subtitleEl?.textContent?.trim()) {
-      subtitle = subtitleEl.textContent.trim();
-    }
-  }
+  const page = new DOMParser().parseFromString(titlePageSection.xhtml, 'text/html');
+  const subtitle = subtitleText(page.querySelector('.book-subtitle')) || opfSubtitle || undefined;
+  const logoSrc = page.querySelector('img.publisher-logo')?.getAttribute('src');
+  const publisherLogo = logoSrc && images.find(image =>
+    'images/' + encodeURIComponent(image.filename) === logoSrc || 'images/' + image.filename === logoSrc)?.filename;
 
   return {
     title: title || 'Untitled',
@@ -310,6 +306,8 @@ export async function parseEpub(file: File): Promise<ParsedEpub> {
     language: language || 'en',
     publisher: publisher || undefined,
     subtitle,
+    contributors,
+    publisherLogo: publisherLogo || undefined,
     rights: rights || undefined,
     coverImage,
     sections: orderedSections,
@@ -340,6 +338,7 @@ function parseRootfilePath(containerXml: string): string | null {
 function parseContentOpf(opfContent: string): {
   title: string;
   subtitle: string;
+  contributors: Contributor[];
   author: string;
   language: string;
   publisher: string;
@@ -375,7 +374,25 @@ function parseContentOpf(opfContent: string): {
     titles.find(el => titleType(el) !== 'subtitle') || titles[0];
   const title = text(mainTitle);
   const subtitle = text(titles.find(el => titleType(el) === 'subtitle'));
-  const author = text(dcElements('creator')[0]);
+  const creators = dcElements('creator');
+  const rolesOf = (el: Element) => [
+    el.getAttribute('opf:role'),
+    ...metadataElements.filter(meta => el.id && meta.getAttribute('refines') === '#' + el.id &&
+      meta.getAttribute('property') === 'role').map(text),
+  ];
+  const primary = creators.find(el => rolesOf(el).includes('aut')) ||
+    creators.find(el => !rolesOf(el).includes('ill')) || creators[0];
+  const author = text(primary);
+  const people = new Set([...creators, ...dcElements('contributor')]);
+  const contributors: Contributor[] = [];
+  for (const person of metadataElements) {
+    if (person === primary || !people.has(person) || !text(person)) continue;
+    const roles = rolesOf(person);
+    if (roles.includes('ill')) contributors.push({ role: 'illustrator', name: text(person) });
+    else if (roles.includes('aut') || (creators.includes(person) && !roles.some(Boolean))) {
+      contributors.push({ role: 'author', name: text(person) });
+    }
+  }
   const language = text(dcElements('language')[0]) || 'en';
   const publisher = text(dcElements('publisher')[0]);
   const rights = dcElements('rights').map(text).filter(Boolean).join('\n');
@@ -418,7 +435,7 @@ function parseContentOpf(opfContent: string): {
     }
   });
 
-  return { title, subtitle, author, language, publisher, rights, manifest, spine, coverImageId };
+  return { title, subtitle, author, contributors, language, publisher, rights, manifest, spine, coverImageId };
 }
 
 /**

@@ -11,6 +11,7 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import type { SceneCraftConfig } from '@/services/manuscriptStorage';
+import type { TitlePageFields } from '@/lib/title-page-fields';
 import { buildEdgeHtml } from '@/lib/web-ready-generator';
 
 // ============================================================
@@ -35,6 +36,7 @@ interface SceneCraftElement {
 // ============================================================
 
 export interface FullBookViewProps {
+  titleFields?: Pick<TitlePageFields, 'contributors' | 'subtitle' | 'publisherLogo' | 'publisher'>;
   bookTitle: string;
   bookAuthor: string;
   sections: Array<{
@@ -835,6 +837,7 @@ export default function FullBookView({
   bookTitle,
   bookAuthor,
   sections,
+  titleFields,
   imageUrls,
   audioUrls,
 }: FullBookViewProps) {
@@ -1007,6 +1010,7 @@ export default function FullBookView({
       sceneCraftConfig: s.sceneCraftConfig ?? undefined,
     }));
     let html = buildEdgeHtml({
+      ...titleFields,
       title: bookTitle || 'Untitled',
       author: bookAuthor || '',
       year: new Date().getFullYear().toString(),
@@ -1020,7 +1024,7 @@ export default function FullBookView({
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     window.open(url, '_blank');
-  }, [sections, bookTitle, bookAuthor, pvLight, imageUrls]);
+  }, [sections, bookTitle, bookAuthor, titleFields, pvLight, imageUrls]);
 
   // Resolve inline image src (e.g. "images/photo.jpg") to blob URL
   const resolveImgSrc = useCallback((src: string | undefined): string | undefined => {
@@ -1462,7 +1466,7 @@ export default function FullBookView({
 
             {/* Render all sections */}
             {parsedSections.map((section, si) => (
-              <div key={si}>
+              <div key={si} style={section.title.toLowerCase() === 'title page' ? { textAlign: 'center' } : undefined}>
                 {/* Section enter label */}
                 <div id={`section-enter-${si}`} style={{
                   textAlign: 'center', fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase',

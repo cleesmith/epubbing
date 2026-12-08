@@ -12,7 +12,7 @@ import {
 import { Insets } from '@/types/misc';
 import { EnvConfigType } from '@/services/environment';
 import { FoliateView } from '@/types/view';
-import { DocumentLoader, TOCItem } from '@/libs/document';
+import { CFI, DocumentLoader, TOCItem } from '@/libs/document';
 import { updateToc } from '@/utils/toc';
 import { formatTitle, getMetadataHash, getPrimaryLanguage } from '@/utils/book';
 import { getBaseFilename } from '@/utils/path';
@@ -41,6 +41,8 @@ interface ViewState {
     omitting settings that are not changed from global settings */
   viewSettings: ViewSettings | null;
 }
+
+type OpenMode = 'reuse' | 'reload' | 'authors-epub';
 
 interface ReaderStore {
   viewStates: { [key: string]: ViewState };
@@ -72,7 +74,7 @@ interface ReaderStore {
     id: string,
     key: string,
     isPrimary?: boolean,
-    reload?: boolean,
+    mode?: OpenMode,
   ) => Promise<void>;
   clearViewState: (key: string) => void;
   getViewState: (key: string) => ViewState | null;
@@ -117,7 +119,7 @@ export const useReaderStore = create<ReaderStore>((set, get) => ({
     id: string,
     key: string,
     isPrimary = true,
-    reload = false,
+    mode: OpenMode = 'reuse',
   ) => {
     const booksData = useBookDataStore.getState().booksData;
     const bookData = booksData[id];
@@ -142,7 +144,7 @@ export const useReaderStore = create<ReaderStore>((set, get) => ({
     }));
     try {
       const { settings } = useSettingsStore.getState();
-      if (!bookData || reload) {
+      if (!bookData || mode !== 'reuse') {
         const appService = await envConfig.getAppService();
         const { library } = useLibraryStore.getState();
         const book = library.find((b) => b.hash === id);
@@ -153,6 +155,17 @@ export const useReaderStore = create<ReaderStore>((set, get) => ({
         const { file, config } = content;
         console.log('Loading book', key);
         const { book: bookDoc } = await new DocumentLoader(file).open();
+        if (mode === 'authors-epub') {
+          // Writer puts a cover before the title page. Preserve a reader's place
+          // in the text, including the exact offset inside a chapter.
+          const [cover, titlePage] = bookDoc.sections ?? [];
+          if (cover?.id === 'OEBPS/cover.xhtml' && titlePage?.id === 'OEBPS/title-page.xhtml') {
+            const saved = config.location;
+            if (!saved || saved === cover.id || (CFI.isCFI.test(saved) && CFI.compare(saved, titlePage.cfi) < 0)) {
+              config.location = titlePage.id;
+            }
+          }
+        }
         updateToc(bookDoc, config.viewSettings?.sortedTOC ?? false);
         if (!bookDoc.metadata.title) {
           bookDoc.metadata.title = getBaseFilename(file.name);
@@ -379,7 +392,7 @@ export const useReaderStore = create<ReaderStore>((set, get) => ({
   recreateViewer: (envConfig: EnvConfigType, key: string) => {
     const id = key.split('-')[0]!;
     get()
-      .initViewState(envConfig, id, key, true, true)
+      .initViewState(envConfig, id, key, true, 'reload')
       .then(() => {
         set((state) => ({
           viewStates: {

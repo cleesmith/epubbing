@@ -28,7 +28,14 @@ import SideBar from './sidebar/SideBar';
 import Notebook from './notebook/Notebook';
 import BooksGrid from './BooksGrid';
 
-const ReaderContent: React.FC<{ ids?: string; settings: SystemSettings; onClose?: () => void }> = ({ ids, settings, onClose }) => {
+interface ReaderContentProps {
+  ids?: string;
+  settings: SystemSettings;
+  onClose?: () => void;
+  openAuthorsCopy?: boolean;
+}
+
+const ReaderContent: React.FC<ReaderContentProps> = ({ ids, settings, onClose, openAuthorsCopy = false }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { envConfig, appService } = useEnv();
@@ -59,7 +66,7 @@ const ReaderContent: React.FC<{ ids?: string; settings: SystemSettings; onClose?
       const isPrimary = !uniqueIds.has(id);
       uniqueIds.add(id);
       if (!getViewState(key)) {
-        initViewState(envConfig, id, key, isPrimary).catch((error) => {
+        initViewState(envConfig, id, key, isPrimary, openAuthorsCopy ? 'authors-epub' : 'reuse').catch((error) => {
           console.log('Error initializing book', key, error);
         });
         if (index === 0) setSideBarBookKey(key);

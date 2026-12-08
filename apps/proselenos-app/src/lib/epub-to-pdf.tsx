@@ -5,9 +5,10 @@
 import React from 'react';
 import { Document, Page, Text, View, Image, StyleSheet, pdf } from 'book-pdf';
 import JSZip from 'jszip';
+import { subtitleText } from './title-page-fields';
 // Font registration handled by book-pdf (EBGaramond is the only font)
 
-export interface PdfOptions {
+export interface PdfOptions extends TitlePageText {
   title: string;
   subtitle?: string;       // printed on its own line under the title
   author: string;
@@ -193,16 +194,13 @@ export async function extractCopyrightHtml(
 // ─── 2b. Resolve title page text (title, subtitle, publisher) ───
 
 export interface TitlePageText {
+  creditLines?: string[];
+  logoDataUrl?: string;
   title: string;
   subtitle?: string;
   publisher?: string;
 }
 
-/**
- * Library metadata wins; anything missing falls back to the epub's own
- * title-page.xhtml (subtitle is not in OPF metadata, only in
- * <p class="book-subtitle"> — same lookup as epubService.ts).
- */
 export async function resolveTitlePageText(
   zip: JSZip,
   spinePaths: string[],
@@ -211,19 +209,28 @@ export async function resolveTitlePageText(
   let subtitle = known.subtitle?.trim() || undefined;
   let publisher = known.publisher?.trim() || undefined;
 
-  if (!subtitle || !publisher) {
-    const titlePagePath = spinePaths.find((p) =>
-      /title[-_]?page/i.test(p.split('/').pop() ?? '')
-    );
-    const xhtml = titlePagePath ? await zip.file(titlePagePath)?.async('text') : undefined;
-    if (xhtml) {
-      const doc = new DOMParser().parseFromString(xhtml, 'application/xhtml+xml');
-      subtitle ??= doc.querySelector('.book-subtitle')?.textContent?.trim() || undefined;
-      publisher ??= doc.querySelector('.book-publisher')?.textContent?.trim() || undefined;
+  let creditLines: string[] | undefined;
+  let logoDataUrl: string | undefined;
+  const path = spinePaths.find(p => /title[-_]?page/i.test(p.split('/').pop() ?? ''));
+  const xhtml = path && await zip.file(path)?.async('text');
+  if (path && xhtml) {
+    const doc = new DOMParser().parseFromString(xhtml, 'application/xhtml+xml');
+    subtitle = subtitleText(doc.querySelector('.book-subtitle')) ?? subtitle;
+    publisher ??= doc.querySelector('.book-publisher')?.textContent?.trim() || undefined;
+    const credits = Array.from(doc.querySelectorAll('.book-author, .book-contributor'))
+      .map(node => node.textContent?.trim() || '').filter(Boolean);
+    if (credits.length) creditLines = credits;
+    const src = doc.querySelector('img.publisher-logo')?.getAttribute('src');
+    if (src) {
+      const url = new URL(src, 'https://epub.invalid/' + path);
+      const jpg = /\.jpe?g$/i.test(url.pathname);
+      if (url.origin === 'https://epub.invalid' && (jpg || /\.png$/i.test(url.pathname))) {
+        const encoded = await zip.file(decodeURIComponent(url.pathname.slice(1)))?.async('base64');
+        if (encoded) logoDataUrl = `data:image/${jpg ? 'jpeg' : 'png'};base64,${encoded}`;
+      }
     }
   }
-
-  return { ...separateSubtitle(known.title, subtitle), publisher };
+  return { ...separateSubtitle(known.title, subtitle), publisher, creditLines, logoDataUrl };
 }
 
 /**
@@ -237,7 +244,7 @@ function separateSubtitle(title: string, subtitle?: string): { title: string; su
   if (!subtitle) return { title: main };
   if (main.toLowerCase() === subtitle.toLowerCase()) return { title: main };
 
-  const escaped = subtitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escaped = subtitle.replace(/\s+/g, ' ').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const match = main.match(new RegExp(`^(.+?)\\s*[:\\-–—]\\s*${escaped}$`, 'i'));
   if (match?.[1]?.trim()) {
     return { title: match[1].trim(), subtitle };
@@ -323,16 +330,6 @@ const styles = StyleSheet.create({
     color: 'grey',
   },
   // Title page
-  titlePage: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  // Title + subtitle stay together; the gap to the author lives here
-  titleBlock: {
-    alignSelf: 'stretch',
-    marginBottom: 120,
-  },
   bookTitle: {
     fontSize: 28,
     fontFamily: 'EBGaramond',
@@ -351,12 +348,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontStyle: 'italic',
     textAlign: 'center',
-    marginTop: 30,
   },
   bookPublisher: {
     fontSize: 11,
     textAlign: 'center',
-    marginTop: 60,
   },
   // Copyright page
   copyrightPage: {
@@ -642,6 +637,40 @@ function collectInlineContent(el: Element): React.ReactNode[] {
   return results;
 }
 
+/** Share the same title, byline and imprint placement across the print sizes. */
+export function renderPdfTitlePage(
+  options: PdfOptions,
+  type: Pick<typeof styles, 'bookTitle' | 'bookSubtitle' | 'bookAuthor' | 'bookPublisher'>,
+  printableHeight: number,
+) {
+  const [author, ...contributors] = options.creditLines?.length ? options.creditLines : [options.author];
+  const contributorSize = Math.round(type.bookAuthor.fontSize * 0.9 * 2) / 2;
+  return (
+    <View style={{ minHeight: printableHeight, justifyContent: 'space-between', paddingTop: 18, paddingBottom: 8 }}>
+      <View>
+        <Text style={type.bookTitle} hyphenationCallback={noHyphenation}>{options.title}</Text>
+        {options.subtitle && <Text style={type.bookSubtitle} hyphenationCallback={noHyphenation}>{options.subtitle}</Text>}
+      </View>
+      <View style={{ marginVertical: 14 }}>
+        <Text style={type.bookAuthor} hyphenationCallback={noHyphenation}>{author}</Text>
+        {contributors.map((line, i) => (
+          <Text key={i} style={[type.bookAuthor, {
+            fontSize: contributorSize,
+            marginTop: i === 0 ? contributorSize * 3 : contributorSize * 0.6,
+          }]} hyphenationCallback={noHyphenation}>{line}</Text>
+        ))}
+      </View>
+      <View wrap={false}>
+        {/* eslint-disable-next-line jsx-a11y/alt-text -- PDF image primitive */}
+        {options.logoDataUrl && <Image src={options.logoDataUrl} style={{ alignSelf: 'center', width: 72, height: 72, objectFit: 'contain' }} />}
+        {options.publisher && (
+          <Text style={[type.bookPublisher, { marginTop: options.logoDataUrl ? 4 : 0 }]} hyphenationCallback={noHyphenation}>{options.publisher}</Text>
+        )}
+      </View>
+    </View>
+  );
+}
+
 // ─── 5. BookDocument component ───
 
 export const BookDocument: React.FC<{
@@ -661,18 +690,7 @@ export const BookDocument: React.FC<{
         }} />
 
         {/* Title Page — title, subtitle, author, publisher are never hyphenated */}
-        <View style={styles.titlePage}>
-          <View style={styles.titleBlock}>
-            <Text style={styles.bookTitle} hyphenationCallback={noHyphenation}>{options.title}</Text>
-            {options.subtitle && (
-              <Text style={styles.bookSubtitle} hyphenationCallback={noHyphenation}>{options.subtitle}</Text>
-            )}
-          </View>
-          <Text style={styles.bookAuthor} hyphenationCallback={noHyphenation}>{options.author}</Text>
-          {options.publisher && (
-            <Text style={styles.bookPublisher} hyphenationCallback={noHyphenation}>{options.publisher}</Text>
-          )}
-        </View>
+        {renderPdfTitlePage(options, styles, PAGE_H - 2 * PAD_Y)}
 
         {/* Copyright Page — only if the epub has one */}
         {options.copyrightHtml && (
@@ -738,6 +756,7 @@ export async function generatePdfFromEpub(
 
   const zip = await JSZip.loadAsync(epubData);
   const spinePaths = await getSpineItems(zip);
+  options = { ...options, ...await resolveTitlePageText(zip, spinePaths, options) };
   const chapters = await extractChapters(zip, spinePaths);
 
   if (chapters.length === 0) {

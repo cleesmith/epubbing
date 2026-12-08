@@ -111,10 +111,8 @@ const Pdf5x8Modal: React.FC<Pdf5x8ModalProps> = ({
 
         resetElementKeyCounter();
         const options: PdfOptions = {
-          title: titlePage.title,
-          subtitle: titlePage.subtitle,
+          ...titlePage,
           author: book.author || 'Unknown',
-          publisher: titlePage.publisher,
           copyrightHtml: copyrightHtml ?? undefined,
           includeToc,
           includeChapterHeadings,

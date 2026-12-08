@@ -3,10 +3,13 @@
 
 'use client';
 
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { Contributor, TitlePageFields } from '@/lib/title-page-fields';
+import { getPublisherLogo } from '@/services/manuscriptStorage';
 import { ThemeConfig } from '../shared/theme';
 import StyledSmallButton from '@/components/StyledSmallButton';
 
-export interface BookMetadata {
+export interface BookMetadata extends TitlePageFields {
   title: string;
   subtitle: string;
   author: string;
@@ -18,7 +21,7 @@ interface TitlePagePanelProps {
   isDarkMode: boolean;
   onToggleSidebar: () => void;
   metadata: BookMetadata;
-  onChange: (metadata: BookMetadata) => void;
+  onChange: (metadata: BookMetadata, logoFile?: Blob) => void;
 }
 
 export default function TitlePagePanel({
@@ -31,7 +34,55 @@ export default function TitlePagePanel({
   const borderColor = isDarkMode ? '#404040' : '#e5e5e5';
   const mutedText = isDarkMode ? '#888' : '#666';
 
-  const handleChange = (field: keyof BookMetadata, value: string) => {
+  const subtitleRef = useRef<HTMLTextAreaElement>(null);
+  const logoInput = useRef<HTMLInputElement>(null);
+  const [picked, setPicked] = useState<{ name: string; file: Blob } | null>(null);
+  const [preview, setPreview] = useState('');
+  const [logoError, setLogoError] = useState('');
+  const contributors = metadata.contributors || [];
+
+  useLayoutEffect(() => {
+    const field = subtitleRef.current;
+    if (!field) return;
+    const resize = () => {
+      field.style.height = 'auto';
+      field.style.height = field.scrollHeight + 2 + 'px';
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, [metadata.subtitle]);
+
+  useEffect(() => {
+    let active = true;
+    let url = '';
+    setPreview('');
+    const filename = metadata.publisherLogo;
+    if (filename) {
+      const image = picked?.name === filename ? Promise.resolve(picked.file) : getPublisherLogo(filename);
+      image.then(blob => {
+        if (active && blob) {
+          url = URL.createObjectURL(blob);
+          setPreview(url);
+        }
+      }).catch(() => { if (active) setLogoError('Could not open the publisher logo.'); });
+    }
+    return () => { active = false; if (url) URL.revokeObjectURL(url); };
+  }, [metadata.publisherLogo, picked]);
+
+  const moveContributor = (index: number, step: number) => {
+    const rows = [...contributors];
+    rows.splice(index + step, 0, rows.splice(index, 1)[0]!);
+    onChange({ ...metadata, contributors: rows });
+  };
+  const setContributor = (index: number, change: Partial<Contributor>) => {
+    onChange({ ...metadata, contributors: contributors.map((row, i) => i === index ? { ...row, ...change } : row) });
+  };
+  const inputStyle = {
+    background: theme.inputBg, color: theme.text, border: `1px solid ${theme.border}`,
+    borderRadius: 4, padding: 8, fontFamily: 'inherit', fontSize: 14, minWidth: 0,
+  };
+  const handleChange = (field: 'title' | 'author' | 'subtitle' | 'publisher', value: string) => {
     onChange({ ...metadata, [field]: value });
   };
 
@@ -137,13 +188,15 @@ export default function TitlePagePanel({
             >
               Subtitle
             </label>
-            <input
-              type="text"
+            <textarea
+              ref={subtitleRef}
+              rows={2}
               aria-label="Subtitle"
               value={metadata.subtitle}
               onChange={(e) => handleChange('subtitle', e.target.value)}
               placeholder="Enter subtitle (optional)..."
               style={{
+                resize: 'none', overflow: 'hidden', boxSizing: 'border-box',
                 width: '100%',
                 padding: '8px',
                 backgroundColor: theme.inputBg,
@@ -156,7 +209,7 @@ export default function TitlePagePanel({
               }}
             />
             <p style={{ marginTop: '4px', fontSize: '11px', color: mutedText }}>
-              Optional - appears below the title
+              Press Return where you want a new line on the title page.
             </p>
           </div>
 
@@ -193,6 +246,28 @@ export default function TitlePagePanel({
             />
           </div>
 
+          <div>
+            {contributors.map((person, index) => (
+              <div key={index} style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
+                <select aria-label={`Role for contributor ${index + 1}`} value={person.role} style={inputStyle}
+                  onChange={e => setContributor(index, { role: e.target.value as Contributor['role'] })}>
+                  <option value="author">Author</option>
+                  <option value="illustrator">Illustrator</option>
+                </select>
+                <input aria-label={`Contributor ${index + 1} name`} placeholder="Name" value={person.name}
+                  style={{ ...inputStyle, flex: '1 1 10rem' }} onChange={e => setContributor(index, { name: e.target.value })} />
+                <StyledSmallButton theme={theme} disabled={index === 0} aria-label={`Move contributor ${index + 1} up`}
+                  onClick={() => moveContributor(index, -1)}>↑</StyledSmallButton>
+                <StyledSmallButton theme={theme} disabled={index === contributors.length - 1} aria-label={`Move contributor ${index + 1} down`}
+                  onClick={() => moveContributor(index, 1)}>↓</StyledSmallButton>
+                <StyledSmallButton theme={theme} aria-label={`Remove contributor ${index + 1}`}
+                  onClick={() => onChange({ ...metadata, contributors: contributors.filter((_, i) => i !== index) })}>Remove</StyledSmallButton>
+              </div>
+            ))}
+            <StyledSmallButton theme={theme} onClick={() => onChange({
+              ...metadata, contributors: [...contributors, { role: 'author', name: '' }],
+            })}>+ Add contributor</StyledSmallButton>
+          </div>
           {/* Publisher */}
           <div>
             <label
@@ -224,6 +299,38 @@ export default function TitlePagePanel({
                 outline: 'none',
               }}
             />
+          </div>
+          <div>
+            <p style={{ fontSize: 14, fontWeight: 600, margin: '0 0 4px' }}>Publisher logo</p>
+            {preview && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={preview} alt="Publisher logo preview" style={{ maxWidth: 96, maxHeight: 96, marginBottom: 6 }} />
+            )}
+            <div style={{ display: 'flex' }}>
+              <StyledSmallButton theme={theme} onClick={() => logoInput.current?.click()}>
+                {metadata.publisherLogo ? 'Replace logo' : 'Choose logo'}
+              </StyledSmallButton>
+              {metadata.publisherLogo && <StyledSmallButton theme={theme} onClick={() => {
+                setLogoError('');
+                setPicked(null);
+                onChange({ ...metadata, publisherLogo: undefined });
+              }}>Remove logo</StyledSmallButton>}
+            </div>
+            <input hidden ref={logoInput} type="file" aria-label="Publisher logo file" accept="image/png,image/jpeg"
+              onChange={event => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (!file) return;
+                if (!file.size || !['image/png', 'image/jpeg'].includes(file.type)) {
+                  setLogoError('Choose a PNG or JPEG image.');
+                  return;
+                }
+                const name = `writer-logo-${crypto.randomUUID()}.${file.type === 'image/png' ? 'png' : 'jpg'}`;
+                setPicked({ name, file });
+                setLogoError('');
+                onChange({ ...metadata, publisherLogo: name }, file);
+              }} />
+            {logoError && <p role="alert">{logoError}</p>}
           </div>
         </div>
       </div>

@@ -39,6 +39,8 @@ export async function downloadBookAsWebReady(
     audios: parsed.audios,
     publisher: parsed.publisher,
     subtitle: parsed.subtitle,
+    contributors: parsed.contributors,
+    publisherLogo: parsed.publisherLogo,
   });
 
   // 4. Trigger browser download

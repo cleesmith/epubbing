@@ -3,12 +3,12 @@ import type { TitlePageFields } from '@/lib/title-page-fields';
 
 export type AuthorsEdit =
   | { kind: 'section'; id: string; fields: { title?: string; xhtml?: string } }
-  | { kind: 'title-page'; id: string; fields: TitlePageFields };
+  | { kind: 'title-page'; id: string; fields: TitlePageFields; logoFile?: Blob };
 
 export type AutosaveState = { pending: boolean; error: string | null };
 
 async function persist(edit: AuthorsEdit): Promise<void> {
-  if (edit.kind === 'title-page') await saveTitlePageMetadata(edit.id, edit.fields);
+  if (edit.kind === 'title-page') await saveTitlePageMetadata(edit.id, edit.fields, edit.logoFile);
   else await saveSectionEdits(edit.id, edit.fields);
 }
 
@@ -41,7 +41,7 @@ export class AuthorsAutosave {
   enqueue(edit: AuthorsEdit): void {
     const key = `${edit.kind}:${edit.id}`;
     const previous = this.pending.get(key);
-    const next = { ...edit, fields: { ...previous?.fields, ...edit.fields } } as AuthorsEdit;
+    const next = { ...previous, ...edit, fields: { ...previous?.fields, ...edit.fields } } as AuthorsEdit;
     this.pending.set(key, next);
     this.notify();
     this.start();

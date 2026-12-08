@@ -9,9 +9,10 @@
 // - Conversions happen only at editor boundaries
 
 import { markBackupChanged } from './backupReminder';
+import type { ParsedEpub } from './epubService';
 import { ElementType } from '@/app/authors/elementTypes';
 import { plateToXhtml, xhtmlToPlainText } from '@/lib/plateXhtml';
-import { createSavedTitlePage, type TitlePageFields } from '@/lib/title-page-fields';
+import { createSavedTitlePage, type Contributor, type TitlePageFields } from '@/lib/title-page-fields';
 
 export interface ManuscriptSettings {
   title: string;
@@ -353,6 +354,8 @@ export interface WorkingCopyMeta {
 
   // Optional metadata for EPUB
   subtitle?: string;
+  contributors?: Contributor[];
+  publisherLogo?: string;
   publisher?: string;
   rights?: string;        // Copyright statement
   description?: string;   // Book blurb
@@ -393,6 +396,8 @@ export interface ManuscriptMeta {
   author: string;
   language: string;
   subtitle?: string;
+  contributors?: Contributor[];
+  publisherLogo?: string;
   publisher?: string;
   rights?: string;
   description?: string;
@@ -457,7 +462,7 @@ export async function saveWorkingCopyMeta(meta: WorkingCopyMeta): Promise<void> 
 }
 
 /** Save the readable title page and both metadata records together. */
-export async function saveTitlePageMetadata(sectionId: string, fields: TitlePageFields): Promise<{ meta: WorkingCopyMeta; xhtml: string }> {
+export async function saveTitlePageMetadata(sectionId: string, fields: TitlePageFields, logoFile?: Blob): Promise<{ meta: WorkingCopyMeta; xhtml: string }> {
   const db = await openDB();
   try {
     return await new Promise((resolve, reject) => {
@@ -480,6 +485,13 @@ export async function saveTitlePageMetadata(sectionId: string, fields: TitlePage
             throw new Error('Could not read the saved title page. Your edits are still open; please try again.');
           }
           const updated = createSavedTitlePage(fields);
+          if (before.publisherLogo && before.publisherLogo !== fields.publisherLogo) {
+            store.delete('publisher-logos/' + before.publisherLogo);
+          }
+          if (logoFile && fields.publisherLogo) {
+            store.put({ key: 'publisher-logos/' + fields.publisherLogo, value: logoFile });
+            changed = true;
+          }
           result = { meta: { ...before, ...fields }, xhtml: updated };
           for (const [key, oldValue, value] of [
             ['working_copy_meta.json', before, result.meta],
@@ -858,9 +870,26 @@ export async function saveManuscriptImage(filename: string, blob: Blob): Promise
   await setValue(STORES.MANUSCRIPT, `images/${filename}`, blob);
 }
 
-/**
- * Get an inline image from IndexedDB
- */
+export async function saveImportedImages(book: ParsedEpub): Promise<string[]> {
+  const inline: string[] = [];
+  for (const { filename, blob } of book.images || []) {
+    const logoOnly = filename === book.publisherLogo && !book.sections.some(section =>
+      section.type !== 'title-page' && (section.xhtml.includes(filename) ||
+        section.xhtml.includes(encodeURIComponent(filename)) || JSON.stringify(section.sceneCraftConfig || {}).includes(filename)));
+    if (logoOnly) {
+      await setValue(STORES.MANUSCRIPT, 'publisher-logos/' + filename, blob);
+    } else {
+      await saveManuscriptImage(filename, blob);
+      inline.push(filename);
+    }
+  }
+  return inline;
+}
+
+export async function getPublisherLogo(filename: string): Promise<Blob | null> {
+  return await getValue<Blob>(STORES.MANUSCRIPT, 'publisher-logos/' + filename) ?? getManuscriptImage(filename);
+}
+
 export async function getManuscriptImage(filename: string): Promise<Blob | null> {
   return getValue<Blob>(STORES.MANUSCRIPT, `images/${filename}`);
 }
@@ -956,7 +985,7 @@ export async function clearManuscriptImages(): Promise<void> {
 
     // Delete all keys that start with 'images/'
     for (const key of keys) {
-      if (typeof key === 'string' && key.startsWith('images/')) {
+      if (typeof key === 'string' && (key.startsWith('images/') || key.startsWith('publisher-logos/'))) {
         await deleteValue(STORES.MANUSCRIPT, key);
       }
     }
@@ -1056,6 +1085,8 @@ export interface FullWorkingCopy {
   author: string;
   language: string;
   subtitle?: string;
+  contributors?: Contributor[];
+  publisherLogo?: string;
   publisher?: string;
   rights?: string;
   coverImage: Blob | null;
@@ -1095,6 +1126,8 @@ export async function loadFullWorkingCopy(): Promise<FullWorkingCopy | null> {
       author: newMeta.author,
       language: newMeta.language,
       subtitle: newMeta.subtitle,
+      contributors: newMeta.contributors,
+      publisherLogo: newMeta.publisherLogo,
       publisher: newMeta.publisher,
       rights: newMeta.rights,
       coverImage,
@@ -1127,6 +1160,8 @@ export async function loadFullWorkingCopy(): Promise<FullWorkingCopy | null> {
     author: oldMeta.author,
     language: oldMeta.language,
     subtitle: oldMeta.subtitle,
+    contributors: oldMeta.contributors,
+    publisherLogo: oldMeta.publisherLogo,
     publisher: oldMeta.publisher,
     rights: oldMeta.rights,
     coverImage,
@@ -1146,6 +1181,8 @@ export async function saveFullWorkingCopy(epub: {
   author: string;
   language: string;
   subtitle?: string;
+  contributors?: Contributor[];
+  publisherLogo?: string;
   publisher?: string;
   rights?: string;
   coverImage: Blob | null;
@@ -1221,6 +1258,8 @@ export async function saveFullWorkingCopy(epub: {
     author: epub.author,
     language: epub.language,
     subtitle: epub.subtitle,
+    contributors: epub.contributors,
+    publisherLogo: epub.publisherLogo,
     publisher: epub.publisher,
     rights: epub.rights,
     coverImageId,
@@ -1235,6 +1274,8 @@ export async function saveFullWorkingCopy(epub: {
     author: epub.author,
     language: epub.language,
     subtitle: epub.subtitle,
+    contributors: epub.contributors,
+    publisherLogo: epub.publisherLogo,
     publisher: epub.publisher,
     rights: epub.rights,
     sectionIds: sectionMetas.map(s => s.id),
@@ -1283,7 +1324,7 @@ export async function replaceTextWorkingCopy(
         const cursor = request.result;
         if (cursor) {
           const key = String(cursor.key);
-          if (key.startsWith('images/') || key.startsWith('audio/')) obsolete.add(key);
+          if (key.startsWith('images/') || key.startsWith('publisher-logos/') || key.startsWith('audio/')) obsolete.add(key);
           if (key === 'meta.json' || key === 'working_copy_meta.json') {
             const previous = cursor.value.value as ManuscriptMeta & WorkingCopyMeta;
             const ids = previous.sections?.map(section => section.id) ?? previous.sectionIds ?? [];
