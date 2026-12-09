@@ -49,7 +49,6 @@ export default function AuthorsHeader({
   onNewClick,
   onOpenClick,
   onOpenDocxClick,
-  onOpenPdfClick,
   onOpenManuscriptClick,
   onOpenFountainClick: _onOpenFountainClick,
   onLoadFromLibraryClick,
@@ -259,22 +258,6 @@ export default function AuthorsHeader({
                   }}
                 >
                   Import DOCX as EPUB
-                </button>
-                <button
-                  onClick={() => { onOpenPdfClick(); setOpenDropdownOpen(false); }}
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    padding: '8px 12px',
-                    background: 'none',
-                    border: 'none',
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                    color: theme.text,
-                    fontSize: '13px',
-                  }}
-                >
-                  Import PDF as EPUB
                 </button>
                 <button
                   onClick={() => { onOpenManuscriptClick(); setOpenDropdownOpen(false); }}
