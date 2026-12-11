@@ -8,6 +8,7 @@ import { BookMetadata } from '@/libs/document';
 import { formatPublisher, getLocalBookFilename } from '@/utils/book';
 import { useEnv } from '@/context/EnvContext';
 import { createPdfProofUrl } from '@/lib/pdf-proof-url';
+import PainterCoverLink from './PainterCoverLink';
 import { rememberPdfPageCount } from '@/lib/pdf-proof-page-count';
 import { collectPdfFontUsage, type PdfFontUsage } from '@/lib/pdf-proof-fonts';
 import {
@@ -193,10 +194,13 @@ const PdfModal: React.FC<PdfModalProps> = ({ book, bookMeta, isOpen, onClose, in
               </tr>)}</tbody>
             </table>
           </div>}
-          <a className='btn btn-primary mb-4' href={proof.url} target='_blank' rel='noreferrer' onClick={event => {
-            event.preventDefault();
-            setError(proof.open() ? '' : 'Allow a new tab for Writer, then click the link again.');
-          }}>Open PDF proof in a new tab</a>
+          <div className='mb-4 flex flex-wrap items-center justify-center gap-4'>
+            <a className='btn btn-primary' href={proof.url} target='_blank' rel='noreferrer' onClick={event => {
+              event.preventDefault();
+              setError(proof.open() ? '' : 'Allow a new tab for Writer, then click the link again.');
+            }}>Open PDF proof in a new tab</a>
+            <PainterCoverLink pages={proof.pages} />
+          </div>
           <p className='text-base-content/60 mb-2 text-sm'>Preview your PDF, then use the PDF viewer’s save control to export a copy.</p>
           <p className='text-base-content/60 mb-4 text-sm'>In Safari, you can also open it in Preview and save it there.</p>
           <p className='text-base-content/60 mb-4 text-sm'>This page count is also available in this ebook’s paperback cover calculator.</p>

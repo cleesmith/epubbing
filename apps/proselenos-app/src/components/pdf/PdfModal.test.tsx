@@ -43,6 +43,16 @@ it('offers the finished proof on a deliberate click and never opens the print di
   expect(print).not.toHaveBeenCalled();
   view.unmount(); expect(mocks.release).toHaveBeenCalledOnce(); print.mockRestore();
 });
+it('links the finished paperback proof to Painter with its actual page count', async () => {
+  mocks.render.mockImplementation(async (_options, onRender) => {
+    onRender({ _INTERNAL__LAYOUT__DATA_: { children: Array.from({ length: 675 }, () => ({})) } });
+    return new Blob(['%PDF-1.3'], { type: 'application/pdf' });
+  });
+  show();
+  const link = await screen.findByRole('link', { name: 'Open in Painter to create a paperback book cover' });
+  expect(link.getAttribute('href')).toBe('http://127.0.0.1:4177/#paperback?pages=675');
+  expect(link.getAttribute('target')).toBe('_blank');
+});
 it('shows real page activity, elapsed time and remaining steps without a percentage bar', async () => {
   mocks.render.mockImplementation(async ({ onProgress }) => {
     onProgress({ stage: 'paginate', completed: 17 });

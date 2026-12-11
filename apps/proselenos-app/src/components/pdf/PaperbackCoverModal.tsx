@@ -14,6 +14,7 @@ import { getSpineItems, resolveTitlePageText } from '@/lib/epub-to-pdf';
 import { COVER_BACKGROUND, coverBackground, coverTextColor, BACK_COVER_LIMIT, COVER_PAGE_MIN, COVER_PAGE_MAX, characterCount, coverDimensions, limitBackText, type BackCoverMode, type FrontFit, type PaperChoice } from '@/lib/paperback-cover';
 import { extractEpubCover } from '@/lib/epub-cover';
 import type { PaperbackCoverResult, PreparedFrontImage } from '@/lib/paperback-cover-browser';
+import PainterCoverLink from './PainterCoverLink';
 import PaperbackFrontImage from './PaperbackFrontImage';
 import PaperbackBackImage from './PaperbackBackImage';
 import { getPdfPageCount } from '@/lib/pdf-proof-page-count';
@@ -388,6 +389,7 @@ const PaperbackCoverModal: React.FC<PaperbackCoverModalProps> = ({ book, bookMet
                       </label>
                       <button type='button' className={`btn btn-sm self-end ${dimensions && !calculated ? 'btn-primary' : 'btn-outline'}`} disabled={!dimensions} onClick={() => { setCalculated(dimensions); setTemplateReady(true); setValidation(null); setError(''); }}>Calculate dimensions</button>
                     </div>
+                    {dimensions && <PainterCoverLink pages={dimensions.pdfPages} className='mt-2 inline-block' />}
                     {pdfPages !== null && <div className='mt-2'>
                       {pages.trim() === String(pdfPages)
                         ? <p className='text-xs text-base-content/70'>Latest 6 × 9 PDF proof: {pdfPages} pages.</p>
