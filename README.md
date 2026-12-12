@@ -26,7 +26,6 @@ Writer opens in **Authors**. Use **File** to choose how to begin:
 | **Import EPUB from your device** | Opens an `.epub` file from your device. |
 | **Edit EPUB from Library** | Opens a book already in your Writer Library for editing. |
 | **Import DOCX as EPUB** | Brings in a Word document. |
-| **Import PDF as EPUB** | Brings in text from a PDF. |
 | **Import manuscript.txt as EPUB** | Brings in a plain-text manuscript. |
 
 Books enter through Authors. **Save EPUB to Library** saves a fresh copy in Library and opens the Booksellers EPUB for reading.
@@ -85,15 +84,14 @@ Open **Plus** beside a book in Library.
 | Export | What it contains |
 | --- | --- |
 | **Booksellers EPUB** — green export arrow | The edition for ebook stores, without No Matter author notes or Writer's author-only settings. |
-| **Authors EPUB** — blue book icon | Your editable Writer copy, including author notes and saved paperback cover settings. |
+| **Authors EPUB** — blue book icon | Your editable Writer copy, including author notes. |
 | **Web-ready ZIP** | An enhanced-reading version with Scenecraft presentation and included audio. |
 | **6 × 9 inch PDF** | A paperback interior, with options for a table of contents and chapter headings. |
-| **6 × 9 paperback cover PDF** | A separate front, back, and spine cover file. |
 | **8.5 × 8.5 inch PDF** | A square paperback interior. |
 
-For a 6 × 9 paperback, create the interior first so you have its total page count for the cover. **Include Chapter Headings** adds the titles stored separately in Authors; they do not have to be repeated inside your chapter text.
+For a 6 × 9 paperback, **Include Chapter Headings** adds the titles stored separately in Authors. You can leave those headings out of the chapter text.
 
-Paperback cover settings stay with the Authors EPUB. The generated PDFs are separate exports.
+To create a cover, generate the 6 × 9 interior PDF first. For books with 24–830 pages, choose **Open in Painter to create a paperback book cover** in the proof window. Painter opens in a new tab with the PDF’s page count filled in.
 
 ## Check your Booksellers EPUB
 

@@ -10,7 +10,7 @@ import {
   MdPictureAsPdf,
 } from 'react-icons/md';
 import { GiBoxUnpacking } from 'react-icons/gi';
-import SimpleShelfIcon from '@/components/SimpleShelfIcon';
+// import SimpleShelfIcon from '@/components/SimpleShelfIcon';
 
 import Dialog from '@/components/Dialog';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -47,7 +47,7 @@ const topRowItems: HelpItem[] = [
   {
     icon: <MdOutlineAutoStories size={ICON_SIZE} className="fill-blue-500" />,
     name: 'Export Authors EPUB',
-    description: 'Save your editable copy, including its authoring extras and any paperback settings.',
+    description: 'Save your editable copy, including your author notes.',
   },
   {
     icon: <MdOutlineFactCheck size={ICON_SIZE} className="fill-emerald-500" />,
@@ -77,13 +77,15 @@ const bottomRowItems: HelpItem[] = [
   {
     icon: <MdOutlinePictureAsPdf size={ICON_SIZE} className="fill-red-500" />,
     name: 'Export 6x9 inch PDF (KDP)',
-    description: 'Generate a 6×9 inch print PDF for Amazon KDP. Uses embedded EB Garamond fonts. You can choose to include a Table of Contents and chapter headings.',
+    description: 'Generate a 6×9 inch print PDF with embedded EB Garamond fonts, an optional table of contents and optional chapter headings. For books with 24–830 pages, the finished proof links to Painter with the page count filled in for your cover.',
   },
+  /* Restore with the paperback cover button in BookDetailView.
   {
     icon: <SimpleShelfIcon size={ICON_SIZE} className="text-amber-600" />,
     name: 'Create 6x9 paperback cover PDF',
     description: 'Create your 6×9 interior PDF first, then enter its total page count here. Use your EPUB cover or choose one paperback image to save with this ebook. Arranges the front, back, and spine automatically and exports the cover as a separate PDF.',
   },
+  */
   {
     icon: <MdPictureAsPdf size={ICON_SIZE} className="fill-red-700" />,
     name: 'Export 8.5x8.5 inch PDF (KDP square)',

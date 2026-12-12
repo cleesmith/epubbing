@@ -24,7 +24,6 @@ export default function AboutHelpContent({ page }: { page: 'authors' | 'library'
               <li><strong>Import EPUB from your device</strong> — open an .epub file from your device.</li>
               <li><strong>Edit EPUB from Library</strong> — work on a book already in your Writer Library.</li>
               <li><strong>Import DOCX as EPUB</strong> — bring in a Word document.</li>
-              <li><strong>Import PDF as EPUB</strong> — bring in text from a PDF.</li>
               <li><strong>Import manuscript.txt as EPUB</strong> — bring in a plain-text manuscript.</li>
             </ul>
           </HelpSection>
@@ -45,7 +44,8 @@ export default function AboutHelpContent({ page }: { page: 'authors' | 'library'
             <p>Click <strong>Save EPUB to Library</strong> to save your latest edits and a fresh copy in your Writer Library. After a brief confirmation, the Booksellers EPUB opens at the chapter or section you were editing, even if it is empty. No Matter author notes are excluded; from those notes, the book opens at its title page instead.</p>
             <p>Authors stays open while you read. An existing Library tab is reused, or one opens if needed. This does not send your book to a bookseller.</p>
             <p><strong>Menu → Library</strong> leaves Authors without making a new Library copy. It closes the Authors tab when Library is already open, or takes this tab to Library otherwise. Authors finishes pending automatic saves before leaving. If you switch to an older Library tab yourself, use its reload arrow to see the latest saved books.</p>
-            <p>In Library, Ebook Plus offers the Booksellers EPUB for uploading to a bookseller and the Authors EPUB for keeping an editable copy, along with paperback PDF tools.</p>
+            <p>In Library, use Ebook Plus to export a Booksellers EPUB, an editable Authors EPUB or a paperback interior PDF.</p>
+            <p>For a 6×9 cover, generate the interior PDF first. If it has 24–830 pages, the proof window offers a link to Painter with the page count filled in.</p>
             <p>Authors Menu also offers Cover, TXT, DOCX, and X-Ray. TXT and DOCX export your writing in those formats; X-Ray lets you look inside the EPUB.</p>
           </HelpSection>
         </>
@@ -68,10 +68,11 @@ export default function AboutHelpContent({ page }: { page: 'authors' | 'library'
           </HelpSection>
 
           <HelpSection title='Export and check your book'>
-            <p>In Ebook Plus, the green export arrow saves the Booksellers EPUB for uploading to a bookseller. The blue book icon exports the Authors EPUB, including author notes and saved paperback cover settings.</p>
+            <p>In Ebook Plus, the green export arrow saves the Booksellers EPUB for uploading to a bookseller. The blue book icon exports the Authors EPUB, including your author notes.</p>
             <p>Check EPUB checks the Booksellers edition and shows errors and warnings. You can export a readable text report. It does not repair your book or keep the results after you close the checker.</p>
             <p>X-ray shows the files inside the Authors EPUB. The web export saves an enhanced-reading version as a ZIP, including Scenecraft presentation and audio. Listen using the orange icon in Library or the exported web-ready book.</p>
-            <p>The PDF tools create paperback interiors and a separate 6×9 cover PDF. The 6×9 interior offers a table of contents and chapter headings. Create the interior first so you have its page count for the cover.</p>
+            <p>The PDF tools create paperback interiors. For a 6×9 interior, you can include a table of contents and chapter headings.</p>
+            <p>For a 6×9 PDF with 24–830 pages, choose <strong>Open in Painter to create a paperback book cover</strong> in the proof window. Painter opens in a new tab with the page count filled in.</p>
             <p>No Matter author notes are excluded from the Booksellers EPUB and paperback PDFs.</p>
           </HelpSection>
 

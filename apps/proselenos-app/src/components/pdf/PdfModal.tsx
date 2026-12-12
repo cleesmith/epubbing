@@ -203,7 +203,6 @@ const PdfModal: React.FC<PdfModalProps> = ({ book, bookMeta, isOpen, onClose, in
           </div>
           <p className='text-base-content/60 mb-2 text-sm'>Preview your PDF, then use the PDF viewer’s save control to export a copy.</p>
           <p className='text-base-content/60 mb-4 text-sm'>In Safari, you can also open it in Preview and save it there.</p>
-          <p className='text-base-content/60 mb-4 text-sm'>This page count is also available in this ebook’s paperback cover calculator.</p>
         </>}
         {error && <p role='alert' className='text-error mb-5 text-sm'>{error}</p>}
         <button className='btn btn-ghost btn-sm' onClick={close}>{phase === 'loading' ? 'Cancel' : 'Close'}</button>

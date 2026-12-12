@@ -12,7 +12,7 @@ import {
   MdPictureAsPdf,
 } from 'react-icons/md';
 import { GiBoxUnpacking } from 'react-icons/gi';
-import SimpleShelfIcon from '@/components/SimpleShelfIcon';
+// import SimpleShelfIcon from '@/components/SimpleShelfIcon';
 
 import { Book } from '@/types/book';
 import { BookMetadata } from '@/libs/document';
@@ -60,7 +60,7 @@ const BookDetailView: React.FC<BookDetailViewProps> = ({
   onDownloadBookseller,
   onDownloadWebReady,
   // onDownloadPdf5x8, // Restore with the commented button below if wanted.
-  onPaperbackCover,
+  // onPaperbackCover,
   onDownloadPdf,
   onDownloadPdfSquare,
   onCheckEpub,
@@ -157,11 +157,13 @@ const BookDetailView: React.FC<BookDetailViewProps> = ({
                     <MdOutlinePictureAsPdf className='fill-base-content hover:fill-red-500' />
                   </button>
                 )}
+                {/* The 6×9 proof now links to Painter for cover creation.
                 {onPaperbackCover && (
                   <button onClick={onPaperbackCover} title={_('Create 6x9 paperback cover PDF')} aria-label={_('Create 6x9 paperback cover PDF')}>
                     <SimpleShelfIcon className='text-base-content hover:text-amber-600' />
                   </button>
                 )}
+                */}
                 {onDownloadPdfSquare && (
                   <button onClick={onDownloadPdfSquare} title={_('Export 8.5x8.5 inch PDF (KDP square)')}>
                     <MdPictureAsPdf className='fill-base-content hover:fill-red-700' />
