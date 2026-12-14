@@ -66,15 +66,10 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
   const [fileSize, setFileSize] = useState<number | null>(null);
   const [showXray, setShowXray] = useState(false);
   const [showEpubCheck, setShowEpubCheck] = useState(false);
-  const [showPdf5x8, setShowPdf5x8] = useState(false);
-  const [showPdf, setShowPdf] = useState(false);
   const [showPaperbackCover, setShowPaperbackCover] = useState(false);
   const [showPdfSquare, setShowPdfSquare] = useState(false);
   const [pdfOptionsFor, setPdfOptionsFor] = useState<'6x9' | '5x8' | null>(null);
-  const [pdfContentOptions, setPdfContentOptions] = useState<PdfContentOptions>({
-    includeToc: false,
-    includeChapterHeadings: false,
-  });
+  const [proof, setProof] = useState<{ format: '6x9' | '5x8'; options: PdfContentOptions } | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   const [downloadError, setDownloadError] = useState('');
   const { envConfig } = useEnv();
@@ -139,8 +134,7 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
     setActiveDeleteAction(null);
     setShowXray(false);
     setShowEpubCheck(false);
-    setShowPdf5x8(false);
-    setShowPdf(false);
+    setProof(null);
     setShowPdfSquare(false);
     setShowPaperbackCover(false);
     setPdfOptionsFor(null);
@@ -233,13 +227,9 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
     await downloadBookAsWebReady(book, envConfig, isDarkMode);
   };
 
-  // 6x9 and 5x8 ask for TOC / chapter headings first; square builds directly
+  // The square format has its own layout and builds directly.
   const handlePdf5x8 = () => {
     setPdfOptionsFor('5x8');
-  };
-
-  const handleClosePdf5x8 = () => {
-    setShowPdf5x8(false);
   };
 
   const handlePdf = () => {
@@ -247,15 +237,11 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
   };
 
   const handleCreatePdf = (options: PdfContentOptions) => {
-    setPdfContentOptions(options);
-    if (pdfOptionsFor === '5x8') setShowPdf5x8(true);
-    if (pdfOptionsFor === '6x9') setShowPdf(true);
+    if (pdfOptionsFor) setProof({ format: pdfOptionsFor, options });
     setPdfOptionsFor(null);
   };
 
-  const handleClosePdf = () => {
-    setShowPdf(false);
-  };
+  const ProofModal = proof?.format === '5x8' ? Pdf5x8Modal : PdfModal;
 
   const handlePdfSquare = () => {
     setShowPdfSquare(true);
@@ -372,30 +358,23 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
       />
 
       <PdfOptionsDialog
-        key={`pdf-options:${book.hash}`}
+        key={`pdf-options:${book.hash}:${book.updatedAt}`}
+        book={book}
         isOpen={pdfOptionsFor !== null}
         formatLabel={pdfOptionsFor === '5x8' ? '5x8 inch PDF (KDP)' : '6x9 inch PDF (KDP)'}
         onCancel={() => setPdfOptionsFor(null)}
         onCreate={handleCreatePdf}
       />
 
-      <Pdf5x8Modal
-        book={book}
-        bookMeta={bookMeta}
-        isOpen={showPdf5x8}
-        onClose={handleClosePdf5x8}
-        includeToc={pdfContentOptions.includeToc}
-        includeChapterHeadings={pdfContentOptions.includeChapterHeadings}
-      />
-
-      <PdfModal
-        book={book}
-        bookMeta={bookMeta}
-        isOpen={showPdf}
-        onClose={handleClosePdf}
-        includeToc={pdfContentOptions.includeToc}
-        includeChapterHeadings={pdfContentOptions.includeChapterHeadings}
-      />
+      {proof && (
+        <ProofModal
+          book={book}
+          bookMeta={bookMeta}
+          isOpen
+          onClose={() => setProof(null)}
+          {...proof.options}
+        />
+      )}
 
       <PaperbackCoverModal
         key={`paperback-cover:${book.hash}`}

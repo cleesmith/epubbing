@@ -11,7 +11,7 @@ import SupportLinks from './SupportLinks';
 import LegalLinks from './LegalLinks';
 import Dialog from './Dialog';
 import Link from './Link';
-import { RELEASE_HASH } from '@/generated/release';
+import { AboutTitle, Release } from './AboutHeader';
 import AboutHelpContent from './AboutHelpContent';
 
 export const setAboutDialogVisible = (visible: boolean) => {
@@ -58,11 +58,25 @@ export const AboutWindow = () => {
     setIsOpen(false);
   };
 
+  const showWelcomeAgain = () => {
+    const next = { ...settings, hideWelcomeModal: false };
+    setSettings(next);
+    saveSettings(envConfig, next);
+    handleClose();
+  };
+
   return (
     <Dialog
       id='about_window'
       isOpen={isOpen}
-      title=""
+      header={
+        <div className="flex w-full items-center justify-between gap-3 px-2 py-3">
+          <AboutTitle title="Writer" />
+          <button type="button" className="btn btn-sm btn-ghost" onClick={handleClose}>
+            {_('Close')}
+          </button>
+        </div>
+      }
       onClose={handleClose}
       boxClassName='sm:!w-[720px] sm:!max-w-[90vw] sm:!h-[85vh]'
     >
@@ -71,19 +85,15 @@ export const AboutWindow = () => {
           <div className='flex flex-col items-center gap-2 px-8 py-2'>
 
             <div className='flex select-text flex-col items-center'>
-              <h2 className='mb-1 text-2xl font-bold'>Writer</h2>
               <p className='mb-2 text-sm italic tracking-wide text-neutral-content'>Write, review, and publish your books</p>
               <p className='text-neutral-content text-center text-sm'>
                 {_('Version {{version}}', { version: getAppVersion() })} {`(${browserInfo})`}
               </p>
               {settings.hideWelcomeModal && (
                 <button
-                  className='btn btn-xs btn-ghost text-blue-500 mt-2'
-                  onClick={() => {
-                    const newSettings = { ...settings, hideWelcomeModal: false };
-                    setSettings(newSettings);
-                    saveSettings(envConfig, newSettings);
-                  }}
+                  type="button"
+                  className="btn btn-xs btn-ghost mt-2 text-blue-500"
+                  onClick={showWelcomeAgain}
                 >
                   {_('Show Welcome again')}
                 </button>
@@ -122,9 +132,7 @@ export const AboutWindow = () => {
             <LegalLinks />
           </div>
           <SupportLinks />
-          <p className='text-neutral-content text-xs mt-4' style={{ opacity: 0.5 }}>
-            Release: {RELEASE_HASH}
-          </p>
+          <Release />
         </div>
       )}
     </Dialog>

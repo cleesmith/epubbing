@@ -361,7 +361,7 @@ export const BookDocument5x8: React.FC<{
   options: PdfOptions;
 }> = ({ chapters, options }) => {
   const includeToc = options.includeToc === true;
-  const includeChapterHeadings = options.includeChapterHeadings === true;
+  const includeChapterHeadings = options.includeChapterHeadings !== false;
 
   return (
     <Document>
@@ -421,7 +421,7 @@ export async function generatePdfFromEpub5x8(
   const zip = await JSZip.loadAsync(epubData);
   const spinePaths = await getSpineItems(zip);
   options = { ...options, ...await resolveTitlePageText(zip, spinePaths, options) };
-  const chapters = await extractChapters(zip, spinePaths);
+  const chapters = await extractChapters(zip, spinePaths, undefined, options.includeIllustrations);
 
   if (chapters.length === 0) {
     throw new Error('No chapter content found in epub');

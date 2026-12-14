@@ -1,14 +1,12 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
-import JSZip from 'jszip';
 import { pdf } from 'book-pdf';
 import { Book } from '@/types/book';
 import { BookMetadata } from '@/libs/document';
-import { formatPublisher, getLocalBookFilename } from '@/utils/book';
-import { useEnv } from '@/context/EnvContext';
+import { formatPublisher } from '@/utils/book';
+import type { PdfContentOptions } from './PdfOptionsDialog';
 import {
-  getSpineItems,
   extractChapters,
   extractCopyrightHtml,
   resolveTitlePageText,
@@ -19,13 +17,11 @@ import {
   resetElementKeyCounter,
 } from '@/lib/epub-to-pdf-5x8';
 
-interface Pdf5x8ModalProps {
+interface Pdf5x8ModalProps extends PdfContentOptions {
   book: Book;
   bookMeta: BookMetadata | null;
   isOpen: boolean;
   onClose: () => void;
-  includeToc: boolean;
-  includeChapterHeadings: boolean;
 }
 
 type Phase = 'loading' | 'done' | 'error';
@@ -40,10 +36,11 @@ const Pdf5x8Modal: React.FC<Pdf5x8ModalProps> = ({
   bookMeta,
   isOpen,
   onClose,
+  source,
   includeToc,
   includeChapterHeadings,
+  includeIllustrations,
 }) => {
-  const { envConfig } = useEnv();
   const [phase, setPhase] = useState<Phase>('loading');
   const [progress, setProgress] = useState<Progress>({ message: 'Preparing...', percent: 0 });
   const [error, setError] = useState<string>('');
@@ -65,27 +62,10 @@ const Pdf5x8Modal: React.FC<Pdf5x8ModalProps> = ({
     const run = async () => {
       try {
         setPhase('loading');
-        setProgress({ message: 'Loading epub...', percent: 2 });
-
-        const appService = await envConfig.getAppService();
-        const epubFilename = getLocalBookFilename(book);
-        const epubFile = await appService.openFile(epubFilename, 'Books');
-        const arrayBuffer = await epubFile.arrayBuffer();
-
-        if (cancelledRef.current) return;
-
-        setProgress({ message: 'Parsing epub...', percent: 10 });
-        const zip = await JSZip.loadAsync(arrayBuffer);
-
-        if (cancelledRef.current) return;
-
-        setProgress({ message: 'Reading spine order...', percent: 20 });
-        const spinePaths = await getSpineItems(zip);
-
-        if (cancelledRef.current) return;
+        const { zip, spine: spinePaths } = source;
 
         setProgress({ message: 'Extracting chapters...', percent: 30 });
-        const chapters = await extractChapters(zip, spinePaths);
+        const chapters = await extractChapters(zip, spinePaths, undefined, includeIllustrations);
 
         if (chapters.length === 0) {
           throw new Error('No chapter content found in epub');
@@ -147,7 +127,7 @@ const Pdf5x8Modal: React.FC<Pdf5x8ModalProps> = ({
     return () => {
       cancelledRef.current = true;
     };
-  }, [isOpen, book, bookMeta, envConfig, includeToc, includeChapterHeadings]);
+  }, [isOpen, book, bookMeta, source, includeToc, includeChapterHeadings, includeIllustrations]);
 
   // Escape key
   useEffect(() => {

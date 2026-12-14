@@ -1,34 +1,32 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
-import JSZip from 'jszip';
 import { pdf, type PdfProgress } from 'book-pdf';
 import { Book } from '@/types/book';
 import { BookMetadata } from '@/libs/document';
-import { formatPublisher, getLocalBookFilename } from '@/utils/book';
-import { useEnv } from '@/context/EnvContext';
+import { formatPublisher } from '@/utils/book';
 import { createPdfProofUrl } from '@/lib/pdf-proof-url';
 import PainterCoverLink from './PainterCoverLink';
+import type { PdfContentOptions } from './PdfOptionsDialog';
 import { rememberPdfPageCount } from '@/lib/pdf-proof-page-count';
 import { collectPdfFontUsage, type PdfFontUsage } from '@/lib/pdf-proof-fonts';
 import {
-  getSpineItems, extractChapters, extractCopyrightHtml, resolveTitlePageText,
+  extractChapters, extractCopyrightHtml, resolveTitlePageText,
   BookDocument, resetElementKeyCounter, type PdfOptions,
 } from '@/lib/epub-to-pdf';
 
-interface PdfModalProps {
+interface PdfModalProps extends PdfContentOptions {
   book: Book;
   bookMeta: BookMetadata | null;
   isOpen: boolean;
   onClose: () => void;
-  includeToc: boolean;
-  includeChapterHeadings: boolean;
 }
 
 type Proof = ReturnType<typeof createPdfProofUrl> & { pages: number; version: string; fontUsage: PdfFontUsage[] };
 
-const PdfModal: React.FC<PdfModalProps> = ({ book, bookMeta, isOpen, onClose, includeToc, includeChapterHeadings }) => {
-  const { envConfig } = useEnv();
+const PdfModal: React.FC<PdfModalProps> = ({
+  book, bookMeta, isOpen, onClose, source, includeToc, includeChapterHeadings, includeIllustrations,
+}) => {
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
   const [message, setMessage] = useState('Preparing your PDF proof…');
   const [step, setStep] = useState(0);
@@ -67,19 +65,19 @@ const PdfModal: React.FC<PdfModalProps> = ({ book, bookMeta, isOpen, onClose, in
     const run = async () => {
       setPhase('loading'); setProof(null); setCopyStatus('idle'); setError(''); setStep(0); setElapsed(0);
       setBookInfo(''); setSection(''); setStartedAt(Date.now());
-      setMessage('Opening your EPUB…');
+      setMessage('Reading chapters…');
       try {
         await pause();
-        const service = await envConfig.getAppService();
-        const file = await service.openFile(getLocalBookFilename(book), 'Books');
-        const zip = await JSZip.loadAsync(await file.arrayBuffer());
-        await pause();
-        const spine = await getSpineItems(zip);
+        const { zip, spine } = source;
         const chapters = await extractChapters(zip, spine, async (completed, total) => {
           setMessage(`Reading book content ${completed + 1} of ${total}…`);
           await pause();
-        });
-        if (!chapters.length) throw new Error('No chapter content found in EPUB.');
+        }, includeIllustrations);
+        if (!chapters.length) {
+          throw new Error(includeIllustrations
+            ? 'No chapter content found in EPUB.'
+            : 'No chapter text remains. Select Include Illustrations to print this book.');
+        }
         const images = chapters.reduce((count, chapter) => count + (chapter.html.match(/<img\b/gi)?.length || 0), 0);
         setBookInfo(`${chapters.length} chapters · ${images} illustrations · 6 × 9 inches`);
         const copyrightHtml = await extractCopyrightHtml(zip, spine);
@@ -121,7 +119,7 @@ const PdfModal: React.FC<PdfModalProps> = ({ book, bookMeta, isOpen, onClose, in
     };
     void run();
     return () => { controller.abort(); created?.release(); };
-  }, [isOpen, book, bookMeta, envConfig, includeToc, includeChapterHeadings]);
+  }, [isOpen, book, bookMeta, source, includeToc, includeChapterHeadings, includeIllustrations]);
 
   const close = () => { abortRef.current?.abort(); closeRef.current(); };
   const copyPageCount = async () => {
@@ -164,7 +162,11 @@ const PdfModal: React.FC<PdfModalProps> = ({ book, bookMeta, isOpen, onClose, in
           {section && <p className='text-base-content/70 mb-2 text-sm'>{section}</p>}
           <p className='text-base-content/60 mb-4 text-sm'>Time elapsed: {Math.floor(elapsed / 60)}m {elapsed % 60}s</p>
           <ol className='text-base-content/70 mb-5 space-y-2 text-left text-sm' aria-label='PDF preparation steps'>
-            {['Read chapters and illustrations', 'Lay out text and illustrations', 'Arrange the pages', 'Add page numbers and running headings', 'Prepare the PDF for export'].map((label, index) => (
+            {[
+              includeIllustrations ? 'Read chapters and illustrations' : 'Read chapters',
+              includeIllustrations ? 'Lay out text and illustrations' : 'Lay out text',
+              'Arrange the pages', 'Add page numbers and running headings', 'Prepare the PDF for export',
+            ].map((label, index) => (
               <li key={label} aria-current={index === step ? 'step' : undefined}>
                 {index < step ? '✓ ' : index === step ? '→ ' : '○ '}{label}
               </li>

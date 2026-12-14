@@ -86,12 +86,18 @@ Open **Plus** beside a book in Library.
 | **Booksellers EPUB** — green export arrow | The edition for ebook stores, without No Matter author notes or Writer's author-only settings. |
 | **Authors EPUB** — blue book icon | Your editable Writer copy, including author notes. |
 | **Web-ready ZIP** | An enhanced-reading version with Scenecraft presentation and included audio. |
-| **6 × 9 inch PDF** | A paperback interior, with options for a table of contents and chapter headings. |
+| **6 × 9 inch PDF** | A paperback interior with options for a table of contents, chapter headings and illustrations. |
 | **8.5 × 8.5 inch PDF** | A square paperback interior. |
 
-For a 6 × 9 paperback, **Include Chapter Headings** adds the titles stored separately in Authors. You can leave those headings out of the chapter text.
+For a 6 × 9 paperback, **PDF Options** starts with these settings each time you export.
 
-To create a cover, generate the 6 × 9 interior PDF first. For books with 24–830 pages, choose **Open in Painter to create a paperback book cover** in the proof window. Painter opens in a new tab with the PDF’s page count filled in.
+- **Include Table of Contents** starts unchecked. Check it to add one contents list to the PDF.
+- **Include Chapter Headings** starts checked. Writer uses the titles stored separately in Authors.
+- **Include Illustrations** appears checked only when the chapters contain pictures. Uncheck it to omit the pictures, attached captions and their spacing. The cover and publisher logo do not count as chapter illustrations.
+
+The publisher logo stays on the title page. Both EPUB editions keep all their content.
+
+Writer reflows the text and counts the pages for each PDF. The illustrated and unillustrated editions may need different spine widths. For a 6 × 9 PDF with 24–830 pages, choose **Open in Painter to create a paperback book cover** from the proof you plan to print. Painter opens in a new tab with that proof’s page count filled in.
 
 ## Check your Booksellers EPUB
 

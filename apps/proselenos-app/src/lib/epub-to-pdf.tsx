@@ -5,6 +5,7 @@
 import React from 'react';
 import { Document, Page, Text, View, Image, StyleSheet, pdf } from 'book-pdf';
 import JSZip from 'jszip';
+import { containsOnlyNavigation } from './epub-content';
 import { subtitleText } from './title-page-fields';
 // Font registration handled by book-pdf (EBGaramond is the only font)
 
@@ -16,7 +17,8 @@ export interface PdfOptions extends TitlePageText {
   year?: string;           // e.g. "2026"
   copyrightHtml?: string;  // HTML from the epub's copyright.xhtml, or omit to skip
   includeToc?: boolean;    // default false
-  includeChapterHeadings?: boolean; // default false
+  includeChapterHeadings?: boolean; // default true
+  includeIllustrations?: boolean; // default true
   sectionPages?: boolean; // 6x9 proof: lay out chapters independently, keeping global page numbers
 }
 
@@ -99,10 +101,102 @@ function isFrontMatter(path: string): boolean {
   return FRONT_MATTER_PATTERNS.some((pat) => pat.test(filename));
 }
 
+const illustrationSelector = 'img, picture, svg';
+const captionSelector = 'figcaption, .caption, .sticky-caption, .caption-text, .inline-image-caption';
+
+function isContentsBlock(element: Element): boolean {
+  return element.matches('[role~="doc-toc"], .contents-page, .toc-contents, nav#toc, div#table-of-contents')
+    || !!element.getAttribute('epub:type')?.split(/\s+/).includes('toc');
+}
+
+// An imported contents page can have a chapter filename. Only the PDF generator
+// should produce a TOC. Remove EPUB navigation without dropping nearby prose.
+function removeEpubContents(body: Element): boolean {
+  let removed = false;
+  for (const element of body.querySelectorAll('nav, section, div, article, [role~="doc-toc"]')) {
+    if (isContentsBlock(element)) {
+      element.remove();
+      removed = true;
+    }
+  }
+  return removed;
+}
+
+function parsePrintChapter(xhtml: string): Element | null {
+  const doc = new DOMParser().parseFromString(xhtml, 'application/xhtml+xml');
+  const body = doc.querySelector('body');
+  if (!body || isContentsBlock(body)) return null;
+
+  const removedContents = removeEpubContents(body);
+  const heading = body.querySelector('h1, h2')?.textContent?.trim() ?? '';
+  const title = doc.querySelector('title')?.textContent?.trim() ?? '';
+  const contentsLabel = /^(?:table\s+of\s+)?contents$/i;
+  const text = body.textContent?.trim() ?? '';
+  const hasImage = body.querySelector(illustrationSelector);
+  if (!hasImage && removedContents && text === heading) return null;
+  if (contentsLabel.test(title) || contentsLabel.test(heading)) {
+    if ((!hasImage && text === heading) || containsOnlyNavigation(body.innerHTML)) return null;
+  }
+  if (!removedContents && text.length < 10 && !hasImage) return null;
+  return body;
+}
+
+// Scan printable chapter markup, stopping at the first picture without decoding it.
+export async function hasChapterIllustrations(zip: JSZip, spine: string[], signal?: AbortSignal): Promise<boolean> {
+  for (const path of spine) {
+    signal?.throwIfAborted();
+    if (isFrontMatter(path)) continue;
+    const xhtml = await zip.file(path)?.async('text');
+    if (!xhtml || !/<(?:img|picture|svg)\b/i.test(xhtml)) continue;
+    const body = parsePrintChapter(xhtml);
+    if (!body) continue;
+    for (const image of body.querySelectorAll('img[src], svg, picture')) {
+      if (image.closest('.publisher-logo, .publisher-mark, .title-page, [role~="doc-cover"]')) continue;
+      const section = image.closest('section, article, body');
+      if (/\b(?:cover|titlepage|copyright-page)\b/.test(section?.getAttribute('epub:type') ?? '')) continue;
+      if (image.localName !== 'img' || image.getAttribute('src')?.trim()) return true;
+    }
+  }
+  return false;
+}
+
+// Work on the parsed chapter only, before decoding images or laying out pages.
+function omitChapterIllustrations(body: Element) {
+  for (const image of body.querySelectorAll(illustrationSelector)) {
+    if (!body.contains(image)) continue;
+    const frame = image.closest('figure, .visual, .sticky-img-wrap, .image-container, .inline-image');
+    frame?.querySelectorAll(captionSelector).forEach(caption => caption.remove());
+
+    // Remove empty wrappers (even a linked image), keeping any surrounding prose.
+    let block = image;
+    while (block.parentElement) {
+      // Imported books can place the marked caption just after the image block.
+      const caption = block.nextElementSibling;
+      if (caption?.matches(captionSelector)) caption.remove();
+      const parent = block.parentElement;
+      if (parent === body || parent.textContent?.trim() || parent.querySelector('hr')) break;
+      block = parent;
+    }
+
+    // A blank paragraph or break beside a standalone picture also occupies space.
+    if (!block.parentElement?.matches('p, span, a, em, strong')) {
+      for (const side of ['previousElementSibling', 'nextElementSibling'] as const) {
+        let spacer = block[side];
+        while (spacer?.matches('br, p') && !spacer.textContent?.trim() && !spacer.querySelector(`${illustrationSelector}, hr`)) {
+          spacer.remove();
+          spacer = block[side];
+        }
+      }
+    }
+    block.remove();
+  }
+}
+
 export async function extractChapters(
   zip: JSZip,
   spinePaths: string[],
   checkpoint?: (completed: number, total: number) => Promise<void>,
+  includeIllustrations = true,
 ): Promise<ChapterData[]> {
   const chapters: ChapterData[] = [];
 
@@ -114,14 +208,15 @@ export async function extractChapters(
     const xhtml = await zip.file(path)?.async('text');
     if (!xhtml) continue;
 
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(xhtml, 'application/xhtml+xml');
-    const body = doc.querySelector('body');
+    const body = parsePrintChapter(xhtml);
     if (!body) continue;
 
-    // Skip if body is basically empty (some epubs have blank spacer files)
-    const textContent = body.textContent?.trim() ?? '';
-    if (textContent.length < 10 && !body.querySelector('img')) continue;
+    if (!includeIllustrations && body.querySelector(illustrationSelector)) {
+      omitChapterIllustrations(body);
+      // An illustration-only section would otherwise create a blank page and TOC entry.
+      const heading = body.querySelector('h1[data-ee-chapter-heading="true"]');
+      if (body.textContent?.trim() === (heading?.textContent?.trim() ?? '') && !body.querySelector('hr')) continue;
+    }
 
     // Convert relative image srcs to base64 data URIs
     const chapterDir = path.includes('/')
@@ -147,7 +242,7 @@ export async function extractChapters(
     flattenLinksForPrint(body);
 
     // Use the separately stored chapter title for the PDF heading and contents.
-    const titleEl = doc.querySelector('title') ?? body.querySelector('h1, h2');
+    const titleEl = body.ownerDocument.querySelector('title') ?? body.querySelector('h1, h2');
     const chapterTitle = titleEl?.textContent?.trim() ?? `Chapter ${chapters.length + 1}`;
 
     const chapterId = `chapter-${chapters.length + 1}`;
@@ -180,6 +275,7 @@ export async function extractCopyrightHtml(
     const body = doc.querySelector('body');
     if (!body) continue;
 
+    removeEpubContents(body);
     const textContent = body.textContent?.trim() ?? '';
     if (textContent.length < 5) continue;
 
@@ -679,7 +775,7 @@ export const BookDocument: React.FC<{
   onRender?: (result: { _INTERNAL__LAYOUT__DATA_: { children: unknown[] } }) => void;
 }> = ({ chapters, options, onRender }) => {
   const includeToc = options.includeToc === true;
-  const includeChapterHeadings = options.includeChapterHeadings === true;
+  const includeChapterHeadings = options.includeChapterHeadings !== false;
 
   const content = (
       <Page size={[PAGE_W, PAGE_H]} style={styles.page}>
@@ -757,7 +853,7 @@ export async function generatePdfFromEpub(
   const zip = await JSZip.loadAsync(epubData);
   const spinePaths = await getSpineItems(zip);
   options = { ...options, ...await resolveTitlePageText(zip, spinePaths, options) };
-  const chapters = await extractChapters(zip, spinePaths);
+  const chapters = await extractChapters(zip, spinePaths, undefined, options.includeIllustrations);
 
   if (chapters.length === 0) {
     throw new Error('No chapter content found in epub');

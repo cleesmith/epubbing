@@ -45,6 +45,8 @@ export default function AboutHelpContent({ page }: { page: 'authors' | 'library'
             <p>Authors stays open while you read. An existing Library tab is reused, or one opens if needed. This does not send your book to a bookseller.</p>
             <p><strong>Menu → Library</strong> leaves Authors without making a new Library copy. It closes the Authors tab when Library is already open, or takes this tab to Library otherwise. Authors finishes pending automatic saves before leaving. If you switch to an older Library tab yourself, use its reload arrow to see the latest saved books.</p>
             <p>In Library, use Ebook Plus to export a Booksellers EPUB, an editable Authors EPUB or a paperback interior PDF.</p>
+            <p>For a 6×9 paperback, PDF Options starts with chapter headings on and the table of contents off.</p>
+            <p>If your chapters have pictures, <strong>Include Illustrations</strong> appears checked. Uncheck it to omit the pictures and attached captions from the PDF. The publisher logo stays on the title page, and both EPUB editions keep their illustrations.</p>
             <p>For a 6×9 cover, generate the interior PDF first. If it has 24–830 pages, the proof window offers a link to Painter with the page count filled in.</p>
             <p>Authors Menu also offers Cover, TXT, DOCX, and X-Ray. TXT and DOCX export your writing in those formats; X-Ray lets you look inside the EPUB.</p>
           </HelpSection>
@@ -71,8 +73,9 @@ export default function AboutHelpContent({ page }: { page: 'authors' | 'library'
             <p>In Ebook Plus, the green export arrow saves the Booksellers EPUB for uploading to a bookseller. The blue book icon exports the Authors EPUB, including your author notes.</p>
             <p>Check EPUB checks the Booksellers edition and shows errors and warnings. You can export a readable text report. It does not repair your book or keep the results after you close the checker.</p>
             <p>X-ray shows the files inside the Authors EPUB. The web export saves an enhanced-reading version as a ZIP, including Scenecraft presentation and audio. Listen using the orange icon in Library or the exported web-ready book.</p>
-            <p>The PDF tools create paperback interiors. For a 6×9 interior, you can include a table of contents and chapter headings.</p>
-            <p>For a 6×9 PDF with 24–830 pages, choose <strong>Open in Painter to create a paperback book cover</strong> in the proof window. Painter opens in a new tab with the page count filled in.</p>
+            <p>For a 6×9 paperback, <strong>Include Table of Contents</strong> starts unchecked and <strong>Include Chapter Headings</strong> starts checked each time you open PDF Options.</p>
+            <p><strong>Include Illustrations</strong> appears only for books with chapter pictures. It starts checked. Uncheck it to omit those pictures and their captions. Writer reflows the text and counts the pages again. The publisher logo stays on the title page and your EPUBs keep all their content.</p>
+            <p>For a 6×9 PDF with 24–830 pages, choose <strong>Open in Painter to create a paperback book cover</strong> in the proof window. Painter opens in a new tab with that proof’s page count. Use the proof for the edition you plan to print.</p>
             <p>No Matter author notes are excluded from the Booksellers EPUB and paperback PDFs.</p>
           </HelpSection>
 

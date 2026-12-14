@@ -664,7 +664,7 @@ const LibraryPageContent = ({ searchParams }: { searchParams: ReadonlyURLSearchP
       <AboutWindow />
       <StorageWindow />
       {isSettingsDialogOpen && <SettingsDialog bookKey={''} />}
-      {!settings.hideWelcomeModal && (
+      {settings.hideWelcomeModal === false && (
         <WelcomeModal
           isDarkMode={isDarkMode}
           theme={theme}

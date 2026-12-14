@@ -1,4 +1,4 @@
-import { FaGithub, FaDiscord } from 'react-icons/fa';
+import { FaGithub } from 'react-icons/fa';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useResponsiveSize } from '@/hooks/useResponsiveSize';
 import Link from './Link';
@@ -12,21 +12,12 @@ const SupportLinks = () => {
       <p className='text-neutral-content text-sm'>{_('Get Help from the Writer Community')}</p>
       <div className='flex gap-4'>
         <Link
-          href='https://github.com/cleesmith/proselenos_readers_writers'
+          href='https://github.com/cleesmith/epubbing'
           className='flex items-center gap-2 rounded-full bg-gray-800 p-1.5 text-white transition-colors hover:bg-gray-700'
           title='GitHub'
           aria-label='GitHub'
         >
           <FaGithub size={iconSize} />
-        </Link>
-        <Link
-          href='https://discord.gg/xJxXAXrPVb'
-          className='flex items-center gap-2 rounded-full p-1.5 text-white transition-colors hover:opacity-80'
-          style={{ backgroundColor: '#5865F2' }}
-          title='Discord'
-          aria-label='Discord'
-        >
-          <FaDiscord size={iconSize} />
         </Link>
       </div>
     </div>

@@ -77,7 +77,7 @@ const bottomRowItems: HelpItem[] = [
   {
     icon: <MdOutlinePictureAsPdf size={ICON_SIZE} className="fill-red-500" />,
     name: 'Export 6x9 inch PDF (KDP)',
-    description: 'Generate a 6×9 inch print PDF with embedded EB Garamond fonts, an optional table of contents and optional chapter headings. For books with 24–830 pages, the finished proof links to Painter with the page count filled in for your cover.',
+    description: 'Create a 6×9 PDF with embedded EB Garamond fonts. Chapter headings start on and the table of contents starts off. Include Illustrations appears checked only for books with chapter pictures. Uncheck it to omit pictures and captions while keeping the publisher logo. Painter uses the finished proof’s page count (24–830 pages).',
   },
   /* Restore with the paperback cover button in BookDetailView.
   {

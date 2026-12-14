@@ -8,10 +8,9 @@
 
 import { appPath } from '@/utils/app-path';
 
-import { FaDiscord } from 'react-icons/fa';
 import { ThemeConfig } from '../app/shared/theme';
 import StyledSmallButton from '@/components/StyledSmallButton';
-import { RELEASE_HASH } from '@/generated/release';
+import AboutHeader, { AboutFooter } from './AboutHeader';
 import AboutHelpContent from './AboutHelpContent';
 
 interface AboutModalProps {
@@ -62,20 +61,13 @@ export default function AboutModal({
         <div style={{
           padding: '20px 24px',
           borderBottom: `1px solid ${isDarkMode ? '#333' : '#e5e7eb'}`,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between'
+          flexShrink: 0
         }}>
-          <h2 style={{
-            margin: 0,
-            fontSize: '24px',
-            fontWeight: '600'
-          }}>
-            Writer
-          </h2>
-          <StyledSmallButton onClick={onClose} theme={theme}>
-            Close
-          </StyledSmallButton>
+          <AboutHeader title="Writer" checked={hideOnStartup} onChange={onToggleHideOnStartup}>
+            <StyledSmallButton onClick={onClose} theme={theme}>
+              Close
+            </StyledSmallButton>
+          </AboutHeader>
         </div>
 
         {/* Content */}
@@ -84,27 +76,16 @@ export default function AboutModal({
           overflow: 'auto',
           flex: 1
         }}>
-          {/* Discord Link */}
-          <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+          <div className="mb-6 flex justify-center">
             <a
-              href="https://discord.gg/xJxXAXrPVb"
+              href="https://ko-fi.com/slipthetrap"
               target="_blank"
               rel="noopener noreferrer"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                backgroundColor: '#5865F2',
-                color: '#fff',
-                padding: '8px 16px',
-                borderRadius: '8px',
-                textDecoration: 'none',
-                fontSize: '14px',
-                fontWeight: '500',
-              }}
+              className="inline-flex items-center rounded-xl px-4 py-2 text-sm font-medium shadow hover:opacity-90 focus:outline-none focus:ring"
+              style={{ backgroundColor: '#794bc4', color: '#fff' }}
+              aria-label="Donate on Ko-fi"
             >
-              <FaDiscord size={20} />
-              Join our Discord
+              Donate
             </a>
           </div>
 
@@ -121,61 +102,7 @@ export default function AboutModal({
 
           <AboutHelpContent page="authors" />
 
-          {/* Book & Ko-fi Donate */}
-          <div className="mt-6 flex items-center justify-center gap-4">
-            <a
-              href="https://slipthetrap.itch.io/everything-ebooks-the-book-about-the-app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center rounded-xl px-4 py-2 text-sm font-medium shadow hover:opacity-90 focus:outline-none focus:ring"
-              style={{ backgroundColor: '#794bc4', color: '#fff' }}
-              aria-label="Everything Ebooks companion book"
-            >
-              Everything Ebooks the book
-            </a>
-            <a
-              href="https://ko-fi.com/slipthetrap"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center rounded-xl px-4 py-2 text-sm font-medium shadow hover:opacity-90 focus:outline-none focus:ring"
-              style={{ backgroundColor: '#794bc4', color: '#fff' }}
-              aria-label="Donate on Ko-fi"
-            >
-              Donate
-            </a>
-          </div>
-
-          {/* Don't show on startup checkbox */}
-          <label style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            marginTop: '24px',
-            fontSize: '13px',
-            color: isDarkMode ? '#9ca3af' : '#6b7280',
-            cursor: 'pointer'
-          }}>
-            <input
-              type="checkbox"
-              checked={hideOnStartup}
-              onChange={(e) => onToggleHideOnStartup(e.target.checked)}
-              style={{
-                width: '16px',
-                height: '16px',
-                cursor: 'pointer'
-              }}
-            />
-            Don&apos;t show me this again
-          </label>
-
-          <p style={{
-            fontSize: '11px',
-            color: isDarkMode ? '#666' : '#999',
-            marginTop: '16px',
-            textAlign: 'center'
-          }}>
-            Release: {RELEASE_HASH}
-          </p>
+          <AboutFooter checked={hideOnStartup} onChange={onToggleHideOnStartup} />
 
         </div>
       </div>

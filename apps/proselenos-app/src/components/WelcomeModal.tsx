@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { ThemeConfig } from '../app/shared/theme';
 import StyledSmallButton from '@/components/StyledSmallButton';
+import AboutHeader, { AboutFooter } from './AboutHeader';
 import AboutHelpContent from './AboutHelpContent';
 
 interface WelcomeModalProps {
@@ -60,22 +61,13 @@ export default function WelcomeModal({
         <div style={{
           padding: '20px 24px',
           borderBottom: `1px solid ${isDarkMode ? '#333' : '#e5e7eb'}`,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between'
+          flexShrink: 0
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <h2 style={{
-              margin: 0,
-              fontSize: '24px',
-              fontWeight: '600'
-            }}>
-              Welcome to Writer
-            </h2>
-          </div>
-          <StyledSmallButton onClick={handleDismiss} theme={theme}>
-            Close
-          </StyledSmallButton>
+          <AboutHeader title="Welcome to Writer" checked={dontShowAgain} onChange={setDontShowAgain}>
+            <StyledSmallButton onClick={handleDismiss} theme={theme}>
+              Close
+            </StyledSmallButton>
+          </AboutHeader>
         </div>
 
         {/* Content */}
@@ -86,29 +78,7 @@ export default function WelcomeModal({
         }}>
 
           <AboutHelpContent page="library" />
-
-          {/* Do not show on startup */}
-          <label style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            marginTop: '20px',
-            fontSize: '13px',
-            color: isDarkMode ? '#9ca3af' : '#6b7280',
-            cursor: 'pointer'
-          }}>
-            <input
-              type="checkbox"
-              checked={dontShowAgain}
-              onChange={(e) => setDontShowAgain(e.target.checked)}
-              style={{
-                width: '16px',
-                height: '16px',
-                cursor: 'pointer'
-              }}
-            />
-            Don&apos;t show me this again
-          </label>
+          <AboutFooter checked={dontShowAgain} onChange={setDontShowAgain} />
         </div>
       </div>
     </div>
