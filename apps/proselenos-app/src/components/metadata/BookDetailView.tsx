@@ -14,6 +14,7 @@ import {
 import { GiBoxUnpacking } from 'react-icons/gi';
 // import SimpleShelfIcon from '@/components/SimpleShelfIcon';
 
+import type { EpubVariant } from '@/services/epubExport';
 import { Book } from '@/types/book';
 import { BookMetadata } from '@/libs/document';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -35,6 +36,9 @@ interface BookDetailViewProps {
   onDelete?: () => void;
   onDownload?: () => void;
   onUpload?: () => void;
+  exporting?: EpubVariant | null;
+  exportStatus?: string;
+  onCancelExport?: () => void;
   onDownloadLocal?: () => void;
   onDownloadBookseller?: () => void;
   onDownloadWebReady?: () => void;
@@ -56,6 +60,9 @@ const BookDetailView: React.FC<BookDetailViewProps> = ({
   onDelete,
   onDownload,
   onUpload,
+  exporting,
+  exportStatus,
+  onCancelExport,
   onDownloadLocal,
   onDownloadBookseller,
   onDownloadWebReady,
@@ -119,12 +126,26 @@ const BookDetailView: React.FC<BookDetailViewProps> = ({
                   </button>
                 )}
                 {onDownloadBookseller && (
-                  <button onClick={onDownloadBookseller} title={_('Export Booksellers EPUB')} aria-label={_('Export Booksellers EPUB')}>
+                  <button
+                    onClick={onDownloadBookseller}
+                    disabled={!!exporting}
+                    aria-busy={exporting === 'booksellers'}
+                    className="disabled:cursor-default disabled:opacity-60 disabled:grayscale"
+                    title={_('Export Booksellers EPUB')}
+                    aria-label={_('Export Booksellers EPUB')}
+                  >
                     <MdOutlineFileDownload className='fill-green-500 hover:fill-green-600' />
                   </button>
                 )}
                 {onDownloadLocal && (
-                  <button onClick={onDownloadLocal} title={_('Export Authors EPUB')} aria-label={_('Export Authors EPUB')}>
+                  <button
+                    onClick={onDownloadLocal}
+                    disabled={!!exporting}
+                    aria-busy={exporting === 'authors'}
+                    className="disabled:cursor-default disabled:opacity-60 disabled:grayscale"
+                    title={_('Export Authors EPUB')}
+                    aria-label={_('Export Authors EPUB')}
+                  >
                     <MdOutlineAutoStories className='fill-blue-500 hover:fill-blue-600' />
                   </button>
                 )}
@@ -172,6 +193,16 @@ const BookDetailView: React.FC<BookDetailViewProps> = ({
               </div>
             </div>
           </div>
+          {exporting && exportStatus && (
+            <div className="col-span-2 mt-3 flex flex-wrap items-center justify-between gap-2">
+              <p role="status" className="text-sm font-medium text-base-content">{exportStatus}</p>
+              {onCancelExport && (
+                <button type="button" className="btn btn-sm btn-outline" onClick={onCancelExport}>
+                  {_('Cancel')}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

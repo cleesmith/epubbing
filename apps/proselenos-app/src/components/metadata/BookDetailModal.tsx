@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import dynamic from 'next/dynamic';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { Book } from '@/types/book';
 import { BookMetadata, EXTS } from '@/libs/document';
@@ -27,10 +27,33 @@ import {
   type PdfContentOptions,
 } from '@/components/pdf';
 import EbookPlusHelp from './EbookPlusHelp';
-import { prepareEpubExport } from '@/services/epubExport';
+import Swal from 'sweetalert2';
+import { prepareEpubExport, epubVariantLabel, type EpubVariant } from '@/services/epubExport';
 import { downloadBookAsWebReady } from '@/services/webReadyService';
 
 const EpubCheckModal = dynamic(() => import('@/components/epubcheck/EpubCheckModal'), { ssr: false });
+
+async function chooseIllustrations() {
+  const { isDarkMode } = useThemeStore.getState();
+  const result = await Swal.fire({
+    title: 'Booksellers EPUB',
+    theme: isDarkMode ? 'dark' : 'light',
+    confirmButtonColor: '#3085d6',
+    willOpen: popup => {
+      // SweetAlert also paints the checkbox row from this variable.
+      popup.style.setProperty('--swal2-background', isDarkMode ? '#222' : '#fff');
+      popup.style.setProperty('--swal2-color', isDarkMode ? '#fff' : '#333');
+    },
+    input: 'checkbox',
+    inputValue: 1,
+    inputPlaceholder: 'Include Illustrations',
+    text: 'Uncheck to leave out chapter pictures and their captions. The cover and publisher logo stay.',
+    confirmButtonText: 'Export EPUB',
+    showCancelButton: true,
+    keydownListenerCapture: true,
+  });
+  return result.isConfirmed ? Boolean(result.value) : null;
+}
 
 interface BookDetailModalProps {
   book: Book;
@@ -71,6 +94,9 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
   const [pdfOptionsFor, setPdfOptionsFor] = useState<'6x9' | '5x8' | null>(null);
   const [proof, setProof] = useState<{ format: '6x9' | '5x8'; options: PdfContentOptions } | null>(null);
   const [showHelp, setShowHelp] = useState(false);
+  const [exporting, setExporting] = useState<EpubVariant | null>(null);
+  const [exportStatus, setExportStatus] = useState('');
+  const activeExport = useRef<AbortController | null>(null);
   const [downloadError, setDownloadError] = useState('');
   const { envConfig } = useEnv();
   const { settings } = useSettingsStore();
@@ -128,7 +154,17 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [book]);
 
+  useEffect(() => () => activeExport.current?.abort(), []);
+
+  const cancelExport = () => {
+    activeExport.current?.abort();
+    activeExport.current = null;
+    setExporting(null);
+    setExportStatus('');
+  };
+
   const handleClose = () => {
+    cancelExport();
     setBookMeta(null);
     setEditMode(false);
     setActiveDeleteAction(null);
@@ -188,37 +224,49 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
     }
   };
 
-  const handleDownloadLocal = async () => {
+  const handleExport = async (variant: EpubVariant) => {
+    if (activeExport.current) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    activeExport.current = controller;
+    const label = epubVariantLabel(variant);
     setDownloadError('');
+    setExporting(variant);
+    setExportStatus(`Preparing your ${label}…`);
     try {
       const appService = await envConfig.getAppService();
-      const blob = book.format === 'EPUB'
-        ? (await prepareEpubExport(appService, book, 'authors')).blob
-        : await appService.openFile(getLocalBookFilename(book), 'Books');
+      signal.throwIfAborted();
+      const { blob, filename } = variant === 'authors' && book.format !== 'EPUB'
+        ? {
+            blob: await appService.openFile(getLocalBookFilename(book), 'Books'),
+            filename: `${makeSafeFilename(book.title)}.${EXTS[book.format]}`,
+          }
+        : await prepareEpubExport(appService, book, variant, {
+            signal,
+            includeIllustrations: chooseIllustrations,
+            onProgress: setExportStatus,
+          });
+      signal.throwIfAborted();
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${makeSafeFilename(book.title)}.${EXTS[book.format]}`;
-      a.click();
-      URL.revokeObjectURL(url);
+      try {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+      } finally {
+        // Let the browser pick up the download before releasing the Blob.
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
     } catch (error) {
-      setDownloadError(`The Authors EPUB could not be exported. ${error instanceof Error ? error.message : 'Please try again.'}`);
-    }
-  };
-
-  const handleDownloadBookseller = async () => {
-    setDownloadError('');
-    try {
-      const appService = await envConfig.getAppService();
-      const { blob, filename } = await prepareEpubExport(appService, book, 'booksellers');
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      setDownloadError(`The Booksellers EPUB could not be exported. ${error instanceof Error ? error.message : 'Please try again.'}`);
+      if (signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) return;
+      setDownloadError(`The ${label} could not be exported. ${error instanceof Error ? error.message : 'Please try again.'}`);
+    } finally {
+      // A cancelled read may finish after a new export has already started.
+      if (activeExport.current === controller) {
+        activeExport.current = null;
+        setExporting(null);
+        setExportStatus('');
+      }
     }
   };
 
@@ -314,8 +362,11 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 onDelete={handleBookDelete ? handleDelete : undefined}
                 onDownload={undefined}
                 onUpload={handleBookUpload ? handleReupload : undefined}
-                onDownloadLocal={book.hash === '__bookseller_temp__' ? undefined : handleDownloadLocal}
-                onDownloadBookseller={book.hash === '__bookseller_temp__' ? undefined : handleDownloadBookseller}
+                exporting={exporting}
+                exportStatus={exportStatus}
+                onCancelExport={cancelExport}
+                onDownloadLocal={book.hash === '__bookseller_temp__' ? undefined : () => handleExport('authors')}
+                onDownloadBookseller={book.hash === '__bookseller_temp__' ? undefined : () => handleExport('booksellers')}
                 onDownloadWebReady={book.hash === '__bookseller_temp__' ? undefined : handleDownloadWebReady}
                 onDownloadPdf5x8={book.hash === '__bookseller_temp__' ? undefined : handlePdf5x8}
                 onPaperbackCover={book.hash === '__bookseller_temp__' ? undefined : () => setShowPaperbackCover(true)}

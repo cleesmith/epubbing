@@ -84,10 +84,14 @@ Open **Plus** beside a book in Library.
 | Export | What it contains |
 | --- | --- |
 | **Booksellers EPUB** — green export arrow | The edition for ebook stores, without No Matter author notes or Writer's author-only settings. |
-| **Authors EPUB** — blue book icon | Your editable Writer copy, including author notes. |
+| **Authors EPUB** — blue book icon | Your editable Writer copy with all illustrations, captions and author notes. |
 | **Web-ready ZIP** | An enhanced-reading version with Scenecraft presentation and included audio. |
 | **6 × 9 inch PDF** | A paperback interior with options for a table of contents, chapter headings and illustrations. |
 | **8.5 × 8.5 inch PDF** | A square paperback interior. |
+
+Both EPUB icons turn gray during export. The status below them shows what Writer is doing. Choose Cancel to stop the export.
+
+For the **Booksellers EPUB**, the green arrow offers **Include Illustrations** when the chapters contain pictures. It starts checked each time. Uncheck it and choose **Export EPUB** to leave out the pictures, their captions and the image files. The cover and publisher logo stay. The filename ends in `-booksellers-no-illustrations.epub`. Your Library book and Authors EPUB stay intact.
 
 For a 6 × 9 paperback, **PDF Options** starts with these settings each time you export.
 
@@ -95,13 +99,13 @@ For a 6 × 9 paperback, **PDF Options** starts with these settings each time you
 - **Include Chapter Headings** starts checked. Writer uses the titles stored separately in Authors.
 - **Include Illustrations** appears checked only when the chapters contain pictures. Uncheck it to omit the pictures, attached captions and their spacing. The cover and publisher logo do not count as chapter illustrations.
 
-The publisher logo stays on the title page. Both EPUB editions keep all their content.
+The publisher logo stays on the title page. PDF options do not affect EPUB exports.
 
 Writer reflows the text and counts the pages for each PDF. The illustrated and unillustrated editions may need different spine widths. For a 6 × 9 PDF with 24–830 pages, choose **Open in Painter to create a paperback book cover** from the proof you plan to print. Painter opens in a new tab with that proof’s page count filled in.
 
 ## Check your Booksellers EPUB
 
-In Ebook Plus, **Check EPUB** checks the Booksellers edition and shows errors and warnings. You can export a readable text report.
+In Ebook Plus, **Check EPUB** checks the standard Booksellers edition with illustrations and shows errors and warnings. You can export a readable text report.
 
 The checker does not repair your book. Results are cleared when you close it. It works offline after the initial app setup has finished.
 

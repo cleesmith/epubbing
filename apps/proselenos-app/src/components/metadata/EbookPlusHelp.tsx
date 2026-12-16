@@ -42,17 +42,17 @@ const topRowItems: HelpItem[] = [
   {
     icon: <MdOutlineFileDownload size={ICON_SIZE} className="fill-green-500" />,
     name: 'Export Booksellers EPUB',
-    description: 'Save the edition you can send to a bookseller.',
+    description: 'For books with chapter pictures, Include Illustrations starts checked. Uncheck it to omit pictures, attached captions and image files. The cover and publisher logo stay.',
   },
   {
     icon: <MdOutlineAutoStories size={ICON_SIZE} className="fill-blue-500" />,
     name: 'Export Authors EPUB',
-    description: 'Save your editable copy, including your author notes.',
+    description: 'Save your editable copy with all illustrations, captions and author notes. Both EPUB icons turn gray during export. The status below them shows what Writer is doing. Choose Cancel to stop the export.',
   },
   {
     icon: <MdOutlineFactCheck size={ICON_SIZE} className="fill-emerald-500" />,
     name: 'Check EPUB',
-    description: 'Check the Booksellers EPUB prepared from your book, review errors and warnings, and export a text report. Results are cleared when you close the checker. Works offline after Update App.',
+    description: 'Check the standard Booksellers EPUB with illustrations, review errors and warnings, and export a text report. Results are cleared when you close the checker. Works offline after Update App.',
   },
   {
     icon: <GiBoxUnpacking size={ICON_SIZE} className="fill-purple-500" />,

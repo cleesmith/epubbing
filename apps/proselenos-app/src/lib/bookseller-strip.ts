@@ -18,15 +18,16 @@ import { removePaperbackSetup } from './paperback-epub';
  * - visual-narrative.css and meta.json are removed from the zip.
  * - content.opf manifest entry for vn-style is removed.
  */
-export async function stripEpubForBookseller(zip: JSZip): Promise<void> {
+export async function stripEpubForBookseller(zip: JSZip, signal?: AbortSignal): Promise<void> {
   removePaperbackSetup(zip);
-  await removeNoMatterSections(zip);
+  await removeNoMatterSections(zip, signal);
   // Step 1: Strip XHTML content files
   const xhtmlFiles = Object.keys(zip.files).filter(
     (name) => name.startsWith('OEBPS/') && name.endsWith('.xhtml')
   );
 
   for (const name of xhtmlFiles) {
+    signal?.throwIfAborted();
     const content = await zip.file(name)!.async('string');
     const stripped = stripXhtmlContent(content);
     if (stripped !== content) {
@@ -49,7 +50,7 @@ export async function stripEpubForBookseller(zip: JSZip): Promise<void> {
 }
 
 /** Remove EE's No Matter sections only from the temporary Booksellers copy. */
-async function removeNoMatterSections(zip: JSZip): Promise<void> {
+async function removeNoMatterSections(zip: JSZip, signal?: AbortSignal): Promise<void> {
   const prefix = 'OEBPS/nomatter/';
   if (!Object.keys(zip.files).some(name => name.startsWith(prefix))) return;
 
@@ -70,6 +71,7 @@ async function removeNoMatterSections(zip: JSZip): Promise<void> {
     name.startsWith('OEBPS/') && !name.startsWith(prefix) && /\.(xhtml|opf|ncx)$/.test(name)
   );
   for (const path of paths) {
+    signal?.throwIfAborted();
     const content = await zip.file(path)!.async('string');
     const doc = new DOMParser().parseFromString(content, 'application/xml');
     if (doc.querySelector('parsererror')) {

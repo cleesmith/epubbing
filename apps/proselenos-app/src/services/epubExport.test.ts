@@ -105,3 +105,117 @@ it('excludes No Matter only from Booksellers, retaining chapter words and the Au
   }
   expect(writeFile).not.toHaveBeenCalled();
 });
+
+it('exports a smaller Booksellers ZIP without changing the illustrated or editable editions', async () => {
+  const image = (n: number) => ({
+    arrayBuffer: async () => new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, n]).buffer,
+  }) as Blob;
+  const sections: WorkingCopySection[] = [
+    { id: 'story', title: 'Story', type: 'chapter', xhtml: `
+      <p>First words.</p><p><br/></p>
+      <figure><img src="images/plate.png" alt="Portrait"/><figcaption>Portrait credit</figcaption></figure>
+      <p>&#160;</p><p><a href="images/plate.png"><img src="images/plate.png" alt=""/></a></p>
+      <p class="caption-text">Second credit</p><p>Keep <em>these words</em>.</p>
+      <div class="visual wide"><img src="images/plate.png" alt=""/><p class="caption">Wide credit</p></div>
+      <p>See <a href="images/plate.png">the portrait</a>.</p>
+      <p><img src="images/logo.png" alt=""/>Last words.</p>` },
+    { id: 'note', title: 'Note', type: 'no-matter', xhtml: '<p>Private note</p><img src="images/private.png" alt=""/>' },
+  ];
+  const bytes = await generateEpubFromWorkingCopy({
+    title: 'Words', author: 'Writer', language: 'en', coverImageId: null,
+    sectionIds: ['story', 'note'], publisherLogo: 'logo.png',
+  }, sections, image(0), ['logo.png', 'plate.png', 'private.png'].map((filename, i) => ({ filename, blob: image(i + 1) })));
+  const service = { openFile: vi.fn(async (name: string) => {
+    if (name !== 'book/book.epub') throw new Error('File not found: ' + name);
+    return { arrayBuffer: async () => bytes };
+  }) } as unknown as AppService;
+  const choose = vi.fn(async () => false);
+  const plain = await prepareEpubExport(service, book, 'booksellers', { includeIllustrations: choose });
+  expect(choose).toHaveBeenCalledOnce();
+  expect(plain.filename).toBe('Words-booksellers-no-illustrations.epub');
+  const zip = await JSZip.loadAsync(await arrayBuffer(plain.blob), { checkCRC32: true });
+  expect(Object.keys(zip.files).filter(name => name.endsWith('.png')).sort()).toEqual(['OEBPS/images/cover.png','OEBPS/images/logo.png']);
+  const content = await zip.file('OEBPS/story.xhtml')!.async('text');
+  expect(content).not.toMatch(/<img|figure|credit|plate\.png|<br/i);
+  expect(content).toContain('Keep <em>these words</em>.');
+  expect(content).toContain('Last words.');
+  expect(content).toContain('the portrait');
+  expect(await zip.file('OEBPS/title-page.xhtml')!.async('text')).toContain('images/logo.png');
+  const opf = await zip.file('OEBPS/content.opf')!.async('text');
+  expect(opf).not.toMatch(/plate\.png|private\.png/);
+  expect(opf).toContain('images/logo.png');
+  expect(opf).toContain('images/cover.png');
+  for (const variant of ['booksellers', 'authors'] as const) {
+    const full = await prepareEpubExport(service, book, variant, variant === 'authors' ? { includeIllustrations: choose } : {});
+    const illustrated = await JSZip.loadAsync(await arrayBuffer(full.blob));
+    expect(illustrated.file('OEBPS/images/plate.png')).toBeTruthy();
+    expect(await illustrated.file('OEBPS/story.xhtml')!.async('text')).toContain('Portrait credit');
+    if (variant === 'authors') expect(illustrated.file('OEBPS/images/private.png')).toBeTruthy();
+  }
+  expect(choose).toHaveBeenCalledOnce();
+});
+
+it('skips the choice for a logo and cover alone, and cancels without exporting', async () => {
+  const original = new JSZip();
+  original.file('OEBPS/cover.xhtml','<html><body><img src="cover.jpg"/></body></html>');
+  original.file('OEBPS/title-page.xhtml','<html><body><img class="publisher-logo" src="logo.png"/></body></html>');
+  const service = { openFile: async () => ({arrayBuffer: () => original.generateAsync({type:'arraybuffer'})}) } as unknown as AppService;
+  const choose = vi.fn(async () => null);
+  const result = await prepareEpubExport(service, book, 'booksellers', { includeIllustrations: choose });
+  expect(result.filename).toBe('Words-booksellers.epub');
+  expect(choose).not.toHaveBeenCalled();
+  original.file('OEBPS/story.xhtml','<html><body><p>Words</p><img src="plate.png"/></body></html>');
+  await expect(prepareEpubExport(service, book, 'booksellers', { includeIllustrations: choose })).rejects.toMatchObject({name:'AbortError'});
+  expect(choose).toHaveBeenCalledOnce();
+});
+
+it('cleans up embedded pictures, SVG declarations and Scenecraft art but keeps the prose', async () => {
+  const zip = new JSZip();
+  zip.file('OEBPS/story.xhtml', `<html xmlns="http://www.w3.org/1999/xhtml"><body>
+    <div class="sticky-wrap"><div class="sticky-img-wrap"><img src="images/art.jpg" alt="Art"/></div>
+    <div class="sticky-text"><p>Keep this line.</p></div></div>
+    <p>Then <img src="data:image/png;base64,AA=="/>she went home.</p>
+    <figure><svg xmlns="http://www.w3.org/2000/svg"><rect width="3" height="4"/></svg><figcaption>Art credit</figcaption></figure>
+  </body></html>`);
+  zip.file('OEBPS/images/art.jpg', 'picture');
+  zip.file('OEBPS/content.opf', `<package xmlns="http://www.idpf.org/2007/opf"><manifest>
+    <item href="story.xhtml" id="story" media-type="application/xhtml+xml" properties="svg"/>
+    <item href="images/art.jpg" id="art" media-type="image/jpeg"/>
+  </manifest></package>`);
+  const service = { openFile: async () => ({ arrayBuffer: () => zip.generateAsync({type:'arraybuffer'}) }) } as unknown as AppService;
+  const result = await prepareEpubExport(service, book, 'booksellers', { includeIllustrations: false });
+  const copy = await JSZip.loadAsync(await arrayBuffer(result.blob));
+  const page = await copy.file('OEBPS/story.xhtml')!.async('string');
+  expect(page).not.toMatch(/<img|<svg|data:image|Art credit/);
+  expect(page).toContain('Keep this line.');
+  expect(page).toContain('Then she went home.');
+  expect(copy.file('OEBPS/images/art.jpg')).toBeNull();
+  expect(copy.files['OEBPS/images/']).toBeUndefined();
+  expect(await copy.file('OEBPS/content.opf')!.async('string')).not.toMatch(/svg|art.jpg/);
+});
+
+it.each(['authors', 'booksellers'] as const)('can cancel %s packaging and export again', async variant => {
+  const source = new JSZip();
+  source.file('mimetype', 'application/epub+zip');
+  source.file('OEBPS/images/large.png', new Uint8Array(512 * 1024));
+  const bytes = await source.generateAsync({ type: 'arraybuffer' });
+  const service = { openFile: async (name: string) => {
+    if (!name.endsWith('.epub')) throw new Error('File not found: ' + name);
+    return { arrayBuffer: async () => bytes };
+  }} as unknown as AppService;
+  const controller = new AbortController();
+  const progress: string[] = [];
+  await expect(prepareEpubExport(service, book, variant, {
+    signal: controller.signal,
+    onProgress: message => {
+      progress.push(message);
+      // Abort after the package stream starts, before a small file can finish.
+      if (message.startsWith('Packaging')) queueMicrotask(() => controller.abort());
+    },
+  })).rejects.toMatchObject({ name: 'AbortError' });
+  expect(progress.map(line => line.split(' ')[0])).toEqual(['Reading', 'Preparing', 'Packaging']);
+  expect(progress.join('')).not.toContain('%');
+  const retry = await prepareEpubExport(service, book, variant);
+  const zipped = await JSZip.loadAsync(await arrayBuffer(retry.blob), { checkCRC32: true });
+  expect(zipped.file('OEBPS/images/large.png')).toBeTruthy();
+});
