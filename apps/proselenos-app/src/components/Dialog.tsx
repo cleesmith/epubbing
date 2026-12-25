@@ -26,6 +26,7 @@ interface DialogProps {
   bgClassName?: string;
   boxClassName?: string;
   contentClassName?: string;
+  requireExplicitClose?: boolean;
   onClose: () => void;
 }
 
@@ -40,6 +41,7 @@ const Dialog: React.FC<DialogProps> = ({
   bgClassName,
   boxClassName,
   contentClassName,
+  requireExplicitClose = false,
   onClose,
 }) => {
   const _ = useTranslation();
@@ -56,12 +58,13 @@ const Dialog: React.FC<DialogProps> = ({
   const handleKeyDown = (event: KeyboardEvent | CustomEvent) => {
     if (event instanceof CustomEvent) {
       if (event.detail.keyName === 'Back') {
-        onClose();
+        if (!requireExplicitClose) onClose();
         return true;
       }
     } else {
       if (event.key === 'Escape') {
-        onClose();
+        if (requireExplicitClose) event.preventDefault();
+        else onClose();
       }
       event.stopPropagation();
     }
@@ -81,9 +84,8 @@ const Dialog: React.FC<DialogProps> = ({
 
     setIsFullHeightInMobile(!snapHeight && isMobile);
     window.addEventListener('keydown', handleKeyDown);
-    if (dialogRef.current) {
-      dialogRef.current.addEventListener('keydown', handleKeyDown);
-    }
+    const dialog = dialogRef.current;
+    dialog?.addEventListener('keydown', handleKeyDown);
     if (appService?.isAndroidApp) {
       acquireBackKeyInterception();
       eventDispatcher.onSync('native-key-down', handleKeyDown);
@@ -96,6 +98,7 @@ const Dialog: React.FC<DialogProps> = ({
     }, 100);
     return () => {
       clearTimeout(timer);
+      dialog?.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keydown', handleKeyDown);
       if (appService?.isAndroidApp) {
         releaseBackKeyInterception();
@@ -103,7 +106,7 @@ const Dialog: React.FC<DialogProps> = ({
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
+  }, [isOpen, requireExplicitClose]);
 
   const handleDragMove = (data: { clientY: number; deltaY: number }) => {
     if (!isMobile || !dialogRef.current) return;
@@ -182,6 +185,7 @@ const Dialog: React.FC<DialogProps> = ({
       id={id ?? 'dialog'}
       tabIndex={-1}
       open={isOpen}
+      onCancel={requireExplicitClose ? event => event.preventDefault() : undefined}
       aria-hidden={!isOpen}
       className={clsx(
         'modal sm:min-w-90 z-50 h-full w-full !items-start !bg-transparent sm:w-full sm:!items-center',
@@ -195,7 +199,7 @@ const Dialog: React.FC<DialogProps> = ({
           appService?.hasRoundedWindow && 'rounded-window',
           bgClassName,
         )}
-        onDismiss={onClose}
+        onDismiss={requireExplicitClose ? () => {} : onClose}
       />
       <div
         className={clsx(
@@ -214,16 +218,18 @@ const Dialog: React.FC<DialogProps> = ({
           ...(isMobile ? { height: snapHeight ? `${snapHeight * 100}%` : '100%', bottom: 0 } : {}),
         }}
       >
-        <div
-          className={clsx(
-            'drag-handle h-10 max-h-10 min-h-10 w-full cursor-row-resize items-center justify-center',
-            'transition-padding-top flex duration-300 ease-out sm:hidden',
-          )}
-          onMouseDown={handleDragStart}
-          onTouchStart={handleDragStart}
-        >
-          <div className='bg-base-content/50 h-1 w-10 rounded-full'></div>
-        </div>
+        {!requireExplicitClose && (
+          <div
+            className={clsx(
+              'drag-handle h-10 max-h-10 min-h-10 w-full cursor-row-resize items-center justify-center',
+              'transition-padding-top flex duration-300 ease-out sm:hidden',
+            )}
+            onMouseDown={handleDragStart}
+            onTouchStart={handleDragStart}
+          >
+            <div className='bg-base-content/50 h-1 w-10 rounded-full'></div>
+          </div>
+        )}
         <div className='dialog-header sticky top-1 z-10 flex items-center justify-between px-2 sm:px-4'>
           {header ? (
             header

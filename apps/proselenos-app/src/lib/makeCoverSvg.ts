@@ -1,17 +1,18 @@
 import { appPath } from '@/utils/app-path';
-import { EPUB_COVER_WIDTH, EPUB_COVER_HEIGHT } from './epub-cover-size';
+import { stampJpegDpi } from './cover-density';
+import { EPUB_COVER_WIDTH, EPUB_COVER_HEIGHT, EPUB_COVER_DPI } from './epub-cover-size';
 // apps/proselenos-app/src/lib/makeCoverSvg.ts
 
 // Uses fonts from /public/fonts/
 // Standard Ebooks-style cover design: dark box near bottom with title + author
 
-const WIDTH = EPUB_COVER_WIDTH;     // Writer cover width: 1707 pixels
-const HEIGHT = EPUB_COVER_HEIGHT;   // Writer cover height: 2560 pixels
-const TITLE_BOX_Y = 1975;           // Y position where dark box starts (scaled)
-const TITLE_BOX_HEIGHT = 524;       // Height of the dark box (scaled)
-const BOX_OPACITY = 0.75;           // Dark box opacity
-const BOX_MARGIN_X = 46;            // Horizontal margin for dark box (scaled)
-const SAFE_MARGIN_X = 114;          // Horizontal padding inside box (scaled)
+const WIDTH = EPUB_COVER_WIDTH;
+const HEIGHT = EPUB_COVER_HEIGHT;
+const TITLE_BOX_HEIGHT = Math.round(HEIGHT * 0.205);
+const TITLE_BOX_Y = HEIGHT - TITLE_BOX_HEIGHT - Math.round(HEIGHT * 0.024);
+const BOX_OPACITY = 0.75;
+const BOX_MARGIN_X = Math.round(WIDTH * 0.027);
+const SAFE_MARGIN_X = Math.round(WIDTH / 15);
 const MAX_TEXT_W = WIDTH - SAFE_MARGIN_X * 2;
 
 function bytesToBase64(bytes: Uint8Array): string {
@@ -21,48 +22,6 @@ function bytesToBase64(bytes: Uint8Array): string {
     binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
   }
   return btoa(binary);
-}
-
-/**
- * Inject DPI metadata into JPEG's JFIF APP0 segment.
- * JFIF structure: FF D8 (SOI) FF E0 (APP0) ... density info at bytes 13-17
- */
-function setJpegDpi(jpegData: Uint8Array, dpi: number): Uint8Array {
-  // Need at least 18 bytes for JFIF header with density info
-  if (jpegData.length < 18) {
-    console.warn("JPEG too short for JFIF header");
-    return jpegData;
-  }
-
-  // Verify JPEG with JFIF: starts with FF D8 FF E0
-  if (jpegData[0] !== 0xFF || jpegData[1] !== 0xD8 ||
-      jpegData[2] !== 0xFF || jpegData[3] !== 0xE0) {
-    console.warn("Not a JFIF JPEG, cannot set DPI");
-    return jpegData;
-  }
-
-  // Verify "JFIF" identifier at bytes 6-9
-  const jfif = String.fromCharCode(jpegData[6]!, jpegData[7]!, jpegData[8]!, jpegData[9]!);
-  if (jfif !== "JFIF") {
-    console.warn("JFIF identifier not found");
-    return jpegData;
-  }
-
-  // Clone the data to avoid mutating original
-  const result = new Uint8Array(jpegData);
-
-  // Byte 13: density units (0=none, 1=DPI, 2=dots/cm)
-  result[13] = 0x01;
-
-  // Bytes 14-15: X density (big-endian)
-  result[14] = (dpi >> 8) & 0xFF;
-  result[15] = dpi & 0xFF;
-
-  // Bytes 16-17: Y density (big-endian)
-  result[16] = (dpi >> 8) & 0xFF;
-  result[17] = dpi & 0xFF;
-
-  return result;
 }
 
 function esc(s: string): string {
@@ -281,7 +240,11 @@ export async function svgToJpegBlob(
   height = HEIGHT
 ): Promise<Blob> {
   const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
-  const url = URL.createObjectURL(svgBlob);
+  return imageToCoverJpeg(svgBlob, width, height);
+}
+
+export async function imageToCoverJpeg(image: Blob, targetWidth?: number, targetHeight?: number): Promise<Blob> {
+  const url = URL.createObjectURL(image);
 
   try {
     const img = new Image();
@@ -290,10 +253,12 @@ export async function svgToJpegBlob(
 
     await new Promise<void>((resolve, reject) => {
       img.onload = () => resolve();
-      img.onerror = () => reject(new Error("Failed to load SVG into Image"));
+      img.onerror = () => reject(new Error("Could not open the cover image"));
     });
 
     const canvas = document.createElement("canvas");
+    const width = targetWidth ?? img.naturalWidth;
+    const height = targetHeight ?? img.naturalHeight;
     canvas.width = width;
     canvas.height = height;
 
@@ -314,10 +279,7 @@ export async function svgToJpegBlob(
       );
     });
 
-    // Inject 300 DPI metadata into JFIF header for KDP compliance
-    const jpegData = new Uint8Array(await jpegBlob.arrayBuffer());
-    const jpegWithDpi = setJpegDpi(jpegData, 300);
-    return new Blob([jpegWithDpi.buffer as ArrayBuffer], { type: "image/jpeg" });
+    return stampJpegDpi(await jpegBlob.arrayBuffer(), EPUB_COVER_DPI);
   } finally {
     URL.revokeObjectURL(url);
   }

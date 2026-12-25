@@ -9,6 +9,7 @@ import environmentConfig from '@/services/environment';
 
 interface LibraryBooksModalProps {
   isOpen: boolean;
+  requireExplicitClose?: boolean;
   onClose: () => void;
   onSelectBook: (book: Book) => void;
   theme: ThemeConfig;
@@ -19,6 +20,7 @@ interface LibraryBooksModalProps {
 
 export default function LibraryBooksModal({
   isOpen,
+  requireExplicitClose = false,
   onClose,
   onSelectBook,
   theme,
@@ -78,8 +80,13 @@ export default function LibraryBooksModal({
         justifyContent: 'center',
         zIndex: 2000,
       }}
-      onClick={onClose}
-      onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}
+      onClick={requireExplicitClose ? undefined : onClose}
+      onKeyDown={event => {
+        if (event.key === 'Escape') {
+          event.stopPropagation();
+          if (!requireExplicitClose) onClose();
+        }
+      }}
     >
       <div
         style={{

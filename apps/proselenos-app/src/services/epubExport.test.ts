@@ -130,9 +130,12 @@ it('exports a smaller Booksellers ZIP without changing the illustrated or editab
     return { arrayBuffer: async () => bytes };
   }) } as unknown as AppService;
   const choose = vi.fn(async () => false);
-  const plain = await prepareEpubExport(service, book, 'booksellers', { includeIllustrations: choose });
+  const plain = await prepareEpubExport(service, { ...book, title: 'The Bookshop Cat' }, 'booksellers', {
+    includeIllustrations: choose, offerCover: true,
+  });
   expect(choose).toHaveBeenCalledOnce();
-  expect(plain.filename).toBe('Words-booksellers-no-illustrations.epub');
+  expect(plain.filename).toBe('The-Bookshop-Cat-booksellers-no-illustrations.epub');
+  expect(new Uint8Array(await arrayBuffer(plain.cover!))).toEqual(new Uint8Array(await image(0).arrayBuffer()));
   const zip = await JSZip.loadAsync(await arrayBuffer(plain.blob), { checkCRC32: true });
   expect(Object.keys(zip.files).filter(name => name.endsWith('.png')).sort()).toEqual(['OEBPS/images/cover.png','OEBPS/images/logo.png']);
   const content = await zip.file('OEBPS/story.xhtml')!.async('text');
@@ -147,6 +150,7 @@ it('exports a smaller Booksellers ZIP without changing the illustrated or editab
   expect(opf).toContain('images/cover.png');
   for (const variant of ['booksellers', 'authors'] as const) {
     const full = await prepareEpubExport(service, book, variant, variant === 'authors' ? { includeIllustrations: choose } : {});
+    expect(full.cover).toBeUndefined();
     const illustrated = await JSZip.loadAsync(await arrayBuffer(full.blob));
     expect(illustrated.file('OEBPS/images/plate.png')).toBeTruthy();
     expect(await illustrated.file('OEBPS/story.xhtml')!.async('text')).toContain('Portrait credit');
@@ -161,7 +165,8 @@ it('skips the choice for a logo and cover alone, and cancels without exporting',
   original.file('OEBPS/title-page.xhtml','<html><body><img class="publisher-logo" src="logo.png"/></body></html>');
   const service = { openFile: async () => ({arrayBuffer: () => original.generateAsync({type:'arraybuffer'})}) } as unknown as AppService;
   const choose = vi.fn(async () => null);
-  const result = await prepareEpubExport(service, book, 'booksellers', { includeIllustrations: choose });
+  const result = await prepareEpubExport(service, book, 'booksellers', { includeIllustrations: choose, offerCover: true });
+  expect(result.cover).toBeNull();
   expect(result.filename).toBe('Words-booksellers.epub');
   expect(choose).not.toHaveBeenCalled();
   original.file('OEBPS/story.xhtml','<html><body><p>Words</p><img src="plate.png"/></body></html>');

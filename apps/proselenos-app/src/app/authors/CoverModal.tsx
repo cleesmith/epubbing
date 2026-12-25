@@ -7,7 +7,8 @@ import { useState, useEffect, useRef } from 'react';
 import { ThemeConfig } from '../shared/theme';
 import { showAlert } from '../shared/alerts';
 import StyledSmallButton from '@/components/StyledSmallButton';
-import { EPUB_COVER_SIZE } from '@/lib/epub-cover-size';
+import { epubExportStem } from '@/lib/epub-export-name';
+import { EPUB_COVER_SIZE, EPUB_COVER_PIXELS, inspectEpubCover, matchesEpubCoverSize } from '@/lib/epub-cover-size';
 import { makeCoverSvg, makeTypographySvg, svgToJpegBlob } from '@/lib/makeCoverSvg';
 import {
   loadCoverSettings,
@@ -127,6 +128,9 @@ export default function CoverModal({
         bgImageDataUrl: settings.bgImageDataUrl,
       });
       const coverBlob = await svgToJpegBlob(coverSvg);
+      if (!matchesEpubCoverSize(await inspectEpubCover(coverBlob))) {
+        throw new Error(`Generated covers must measure ${EPUB_COVER_PIXELS}.`);
+      }
 
       // Generate typography overlay (transparent with dark box)
       const typographySvg = await makeTypographySvg({
@@ -486,7 +490,7 @@ export default function CoverModal({
                   </button>
                   <a
                     href={jpegUrl}
-                    download="cover.jpg"
+                    download={`${epubExportStem(title)}-cover.jpg`}
                     style={{
                       padding: '10px 20px',
                       fontSize: 14,

@@ -42,7 +42,7 @@ const topRowItems: HelpItem[] = [
   {
     icon: <MdOutlineFileDownload size={ICON_SIZE} className="fill-green-500" />,
     name: 'Export Booksellers EPUB',
-    description: 'For books with chapter pictures, Include Illustrations starts checked. Uncheck it to omit pictures, attached captions and image files. The cover and publisher logo stay.',
+    description: 'For books with chapter pictures, Include Illustrations starts checked. Uncheck it to omit pictures, attached captions and image files. The cover and publisher logo stay. After export, choose Export Cover (.jpg) to download the front cover at its original pixel dimensions and 300 DPI. If the size differs from 1838 × 2775 px, you can keep it or replace it later in Authors.',
   },
   {
     icon: <MdOutlineAutoStories size={ICON_SIZE} className="fill-blue-500" />,
@@ -118,6 +118,7 @@ const EbookPlusHelp: React.FC<EbookPlusHelpProps> = ({ isOpen, onClose }) => {
   return (
     <Dialog
       title={_('Ebook Plus — Icon Guide')}
+      requireExplicitClose
       isOpen={isOpen}
       onClose={onClose}
       boxClassName="sm:min-w-[420px] sm:max-w-[420px] sm:h-auto sm:max-h-[80%]"

@@ -46,6 +46,10 @@ If browser storage cannot save an edit, Authors keeps it pending and shows a mes
 
 Use the Authors menu for **Library**, **Cover**, **TXT**, **DOCX**, and **X-Ray**. TXT and DOCX export your writing in those formats; X-Ray lets you look inside the EPUB.
 
+**Menu → Cover** generates a JPEG at **1838 × 2775 px at 300 DPI**. To supply a finished cover, click the cover in the Authors sidebar and choose **Upload image** for a JPEG or **Use cover from Library**. Writer requires exactly **1838 × 2775 px** before enabling Save. A different or missing DPI tag is fine. These checks apply only to finished covers. Background artwork, chapter pictures and publisher logos keep their own rules.
+
+Importing an EPUB or opening one from Library keeps the original cover at any size. If the dimensions differ, a notice above the editor shows the current size and the size for replacements. You can keep writing, choose **Keep Current Cover** to dismiss the notice, or choose **Replace Cover**. Nothing changes until you save a replacement.
+
 ## Keep your author notes with your book
 
 **No Matter** is a place for reminders, research, discarded passages, alternate endings, or anything still taking shape.
@@ -92,6 +96,10 @@ Open **Plus** beside a book in Library.
 Both EPUB icons turn gray during export. The status below them shows what Writer is doing. Choose Cancel to stop the export.
 
 For the **Booksellers EPUB**, the green arrow offers **Include Illustrations** when the chapters contain pictures. It starts checked each time. Uncheck it and choose **Export EPUB** to leave out the pictures, their captions and the image files. The cover and publisher logo stay. The filename ends in `-booksellers-no-illustrations.epub`. Your Library book and Authors EPUB stay intact.
+
+After the EPUB download starts, Writer previews the cover at its original proportions and shows the actual pixel dimensions. If they differ from **1838 × 2775 px**, you can export the cover as it is or replace it later in Authors. Writer keeps all the artwork without cropping, stretching or adding borders.
+
+Choose **Export Cover (.jpg)** to download a separate JPEG at the original pixel dimensions and **300 DPI** and close the popup. Choose **Close** to skip the JPEG. Clicking outside the popup leaves it open. The cover inside the EPUB stays unchanged. If the EPUB has no cover image, the EPUB still downloads. Spaces in EPUB and cover download names become hyphens, as in `The-Bookshop-Cat-booksellers.epub` and `The-Bookshop-Cat-cover.jpg`.
 
 For a 6 × 9 paperback, **PDF Options** starts with these settings each time you export.
 

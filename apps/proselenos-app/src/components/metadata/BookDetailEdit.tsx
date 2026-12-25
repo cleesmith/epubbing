@@ -8,6 +8,7 @@ import { useEnv } from '@/context/EnvContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import { flattenContributors, formatAuthors, formatPublisher, formatTitle } from '@/utils/book';
 import { useFileSelector } from '@/hooks/useFileSelector';
+import { describeCover, EPUB_COVER_PIXELS, inspectEpubCover, matchesEpubCoverSize } from '@/lib/epub-cover-size';
 import { FormField } from './FormField';
 import BookCover from '@/components/BookCover';
 
@@ -50,6 +51,7 @@ const BookDetailEdit: React.FC<BookDetailEditProps> = ({
   const allFieldsLocked = Object.values(lockedFields).every((locked) => locked);
   const isCoverLocked = lockedFields['coverImageUrl'] || false;
   const coverImageUrl = metadata.coverImageUrl || null;
+  const [coverError, setCoverError] = useState('');
   const [newCoverImageUrl, setNewCoverImageUrl] = useState<string | null>(coverImageUrl);
 
   const titleAuthorFields = [
@@ -151,6 +153,21 @@ const BookDetailEdit: React.FC<BookDetailEditProps> = ({
     selectFiles({ type: 'covers', multiple: false }).then(async (result) => {
       if (result.error || result.files.length === 0) return;
       const selectedFile = result.files[0]!;
+      setCoverError('');
+      try {
+        const file = selectedFile.path && appService
+          ? await appService.openFile(selectedFile.path, 'None')
+          : selectedFile.file;
+        if (!file) throw new Error('Missing cover file');
+        const info = await inspectEpubCover(file);
+        if (!matchesEpubCoverSize(info)) {
+          setCoverError(`This image measures ${describeCover(info)}. Your cover is unchanged. To replace it, choose an image measuring ${EPUB_COVER_PIXELS}.`);
+          return;
+        }
+      } catch {
+        setCoverError(`Could not read this cover. Choose an image measuring ${EPUB_COVER_PIXELS}.`);
+        return;
+      }
       if (selectedFile.path && appService) {
         const filePath = selectedFile.path;
         onFieldChange('coverImageFile', filePath);
@@ -166,6 +183,7 @@ const BookDetailEdit: React.FC<BookDetailEditProps> = ({
 
   return (
     <div className='bg-base-100 relative w-full rounded-lg'>
+      {coverError && <p role='alert' className='mb-3 text-sm text-error'>{coverError}</p>}
       <div className='mb-6 flex items-stretch gap-4'>
         <div className='cover-field flex w-[30%] max-w-32 flex-col gap-2'>
           <button

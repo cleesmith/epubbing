@@ -5,6 +5,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuthorsAutosave } from './useAuthorsAutosave';
 import { createSavedTitlePage } from '@/lib/title-page-fields';
+import { EPUB_COVER_PIXELS, inspectEpubCover, matchesEpubCoverSize } from '@/lib/epub-cover-size';
 import { ThemeConfig } from '../shared/theme';
 import { showAlert, showConfirm } from '../shared/alerts';
 import AuthorsHeader from './AuthorsHeader';
@@ -137,12 +138,27 @@ export default function AuthorsLayout({
     updateEpub(epubRef.current);
   }, []);
   const [editorGeneration, setEditorGeneration] = useState(0);
-  const replaceEpub = useCallback(async (next: ParsedEpub) => {
+  const [coverNotice, setCoverNotice] = useState('');
+  const replaceEpub = useCallback(async (next: ParsedEpub, { checkCover = false } = {}) => {
     const metadata = await loadWorkingCopyMeta();
     setBookMeta(metadata);
     setEpub(next);
     setSelectedSectionId(startingWorkingSection(next.sections));
     setEditorGeneration(generation => generation + 1);
+    setCoverNotice('');
+    // Only check a newly opened EPUB. Never delay editing or interrupt a restored session.
+    const cover = next.coverImage;
+    if (checkCover && cover) {
+      void inspectEpubCover(cover).then(info => {
+        if (epubRef.current?.coverImage === cover && !matchesEpubCoverSize(info)) {
+          setCoverNotice(`Your EPUB keeps its original ${info.width} × ${info.height} px cover.`);
+        }
+      }).catch(() => {
+        if (epubRef.current?.coverImage === cover) {
+          setCoverNotice('Writer kept the original cover but could not read its dimensions.');
+        }
+      });
+    }
   }, [setEpub]);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
   const selectWorkingSection = useCallback((sectionId: string | null) => {
@@ -465,7 +481,7 @@ export default function AuthorsLayout({
               }))
           ),
         };
-        await replaceEpub(newEpub);
+        await replaceEpub(newEpub, { checkCover: true });
       }
       // Also reload metadata
 
@@ -679,7 +695,7 @@ export default function AuthorsLayout({
                 })),
               images: parsed.images, // Pass through for immediate access
             };
-            await replaceEpub(epub);
+            await replaceEpub(epub, { checkCover: true });
           }
           // Load metadata for Title Page form
 
@@ -1461,6 +1477,7 @@ export default function AuthorsLayout({
       'image/svg+xml': 'svg', 'image/avif': 'avif', 'image/bmp': 'bmp',
     };
     await saveManuscriptCover(file, `cover.${extensions[file.type] || 'jpg'}`);
+    setCoverNotice('');
     setEpub(current => current ? { ...current, coverImage: file } : current);
   };
 
@@ -1716,6 +1733,20 @@ export default function AuthorsLayout({
         <div role="alert" style={{ padding: '8px 12px', background: '#7f1d1d', color: '#fff', flexShrink: 0 }}>
           Your latest changes have not been saved. Keep this tab open. {autosaveError}{' '}
           <button type="button" onClick={() => { void ensureSaved(); }} style={{ textDecoration: 'underline' }}>Retry saving</button>
+        </div>
+      )}
+
+      {epub && coverNotice && !writingMode && (
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
+          style={{ background: theme.statusBg, borderBottom: `1px solid ${theme.border}` }}>
+          <div role="status" className="space-y-1">
+            <p>{coverNotice}</p>
+            <p>You can keep writing. Only a replacement cover needs to be {EPUB_COVER_PIXELS}.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-sm" onClick={() => setCoverNotice('')}>Keep Current Cover</button>
+            <button type="button" className="btn btn-sm btn-outline" onClick={handleCoverClick}>Replace Cover</button>
+          </div>
         </div>
       )}
 

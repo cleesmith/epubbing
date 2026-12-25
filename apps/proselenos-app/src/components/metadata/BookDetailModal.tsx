@@ -15,6 +15,7 @@ import { DeleteAction } from '@/types/system';
 import Alert from '@/components/Alert';
 import Dialog from '@/components/Dialog';
 import Spinner from '@/components/Spinner';
+import BooksellerCoverDialog from './BooksellerCoverDialog';
 import BookDetailView from './BookDetailView';
 import BookDetailEdit from './BookDetailEdit';
 import { XrayModal } from '@/components/xray';
@@ -50,6 +51,8 @@ async function chooseIllustrations() {
     text: 'Uncheck to leave out chapter pictures and their captions. The cover and publisher logo stay.',
     confirmButtonText: 'Export EPUB',
     showCancelButton: true,
+    allowOutsideClick: false,
+    allowEscapeKey: false,
     keydownListenerCapture: true,
   });
   return result.isConfirmed ? Boolean(result.value) : null;
@@ -94,6 +97,7 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
   const [pdfOptionsFor, setPdfOptionsFor] = useState<'6x9' | '5x8' | null>(null);
   const [proof, setProof] = useState<{ format: '6x9' | '5x8'; options: PdfContentOptions } | null>(null);
   const [showHelp, setShowHelp] = useState(false);
+  const [exportedCover, setExportedCover] = useState<Blob | null | undefined>(undefined);
   const [exporting, setExporting] = useState<EpubVariant | null>(null);
   const [exportStatus, setExportStatus] = useState('');
   const activeExport = useRef<AbortController | null>(null);
@@ -165,6 +169,7 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
   const handleClose = () => {
     cancelExport();
+    setExportedCover(undefined);
     setBookMeta(null);
     setEditMode(false);
     setActiveDeleteAction(null);
@@ -236,14 +241,16 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
     try {
       const appService = await envConfig.getAppService();
       signal.throwIfAborted();
-      const { blob, filename } = variant === 'authors' && book.format !== 'EPUB'
+      const { blob, filename, cover } = variant === 'authors' && book.format !== 'EPUB'
         ? {
+            cover: undefined,
             blob: await appService.openFile(getLocalBookFilename(book), 'Books'),
             filename: `${makeSafeFilename(book.title)}.${EXTS[book.format]}`,
           }
         : await prepareEpubExport(appService, book, variant, {
             signal,
             includeIllustrations: chooseIllustrations,
+            offerCover: variant === 'booksellers',
             onProgress: setExportStatus,
           });
       signal.throwIfAborted();
@@ -253,6 +260,7 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
         a.href = url;
         a.download = filename;
         a.click();
+        if (variant === 'booksellers') setExportedCover(cover ?? null);
       } finally {
         // Let the browser pick up the download before releasing the Blob.
         setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -328,7 +336,8 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
       <div className='fixed inset-0 z-50 flex items-center justify-center'>
         <Dialog
           title={editMode ? _('Edit Ebook Metadata') : _('Ebook Plus')}
-          isOpen={isOpen && !showEpubCheck}
+          requireExplicitClose
+          isOpen={isOpen && !showEpubCheck && exportedCover === undefined}
           onClose={handleClose}
           boxClassName={clsx(
             editMode ? 'sm:min-w-[600px] sm:max-w-[600px]' : 'sm:min-w-[480px] sm:max-w-[480px]',
@@ -397,6 +406,10 @@ const BookDetailModal: React.FC<BookDetailModalProps> = ({
           </div>
         )}
       </div>
+
+      {isOpen && exportedCover !== undefined && (
+        <BooksellerCoverDialog cover={exportedCover} title={book.title} onClose={() => setExportedCover(undefined)} />
+      )}
 
       {isOpen && showEpubCheck && (
         <EpubCheckModal key={`${book.hash}:${book.updatedAt}`} book={book} onClose={() => setShowEpubCheck(false)} />

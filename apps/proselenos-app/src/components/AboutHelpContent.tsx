@@ -49,6 +49,9 @@ export default function AboutHelpContent({ page }: { page: 'authors' | 'library'
             <p>For books with chapter pictures, the Booksellers EPUB and 6×9 PDF exports each offer <strong>Include Illustrations</strong>. Uncheck it to omit pictures and attached captions from that export. The publisher logo stays. Your editable Authors EPUB keeps every illustration.</p>
             <p>For a 6×9 cover, generate the interior PDF first. If it has 24–830 pages, the proof window offers a link to Painter with the page count filled in.</p>
             <p>Authors Menu also offers Cover, TXT, DOCX, and X-Ray. TXT and DOCX export your writing in those formats; X-Ray lets you look inside the EPUB.</p>
+            <p>Choose <strong>Menu → Cover</strong> to generate a JPEG at 1838 × 2775 px and 300 DPI. To use your own finished cover, click the cover in the sidebar and choose a JPEG measuring exactly 1838 × 2775 px. The upload can have any DPI or no DPI tag. This requirement applies only to finished covers.</p>
+            <p>When you open an EPUB with a different cover size, Writer keeps the original. You can continue writing right away, dismiss the notice with <strong>Keep Current Cover</strong>, or choose <strong>Replace Cover</strong> to select a new image.</p>
+            <p>After you export the Booksellers EPUB in Ebook Plus, choose <strong>Export Cover (.jpg)</strong> below the preview to save a separate front cover at its original pixel dimensions and 300 DPI. The cover stays in the EPUB.</p>
           </HelpSection>
         </>
       ) : (
@@ -72,6 +75,7 @@ export default function AboutHelpContent({ page }: { page: 'authors' | 'library'
           <HelpSection title='Export and check your book'>
             <p>In Ebook Plus, the green export arrow saves the Booksellers EPUB for uploading to a bookseller. The blue book icon exports the Authors EPUB with all your pictures and author notes. Both EPUB icons turn gray during export. The status below them shows what Writer is doing. Choose Cancel to stop the export.</p>
             <p>For illustrated books, the green arrow offers <strong>Include Illustrations</strong>, checked by default. Uncheck it to export a Booksellers EPUB without chapter pictures, captions or their image files. The cover and publisher logo stay.</p>
+            <p>After export, Writer shows the cover’s original pixel dimensions. If they differ from 1838 × 2775 px, you can keep the original size or replace the cover later in Authors. Choose <strong>Export Cover (.jpg)</strong> to download a JPEG at the original size and 300 DPI, or <strong>Close</strong> to keep just the EPUB. Clicking outside the popup leaves it open. Both editions keep the embedded cover.</p>
             <p>Check EPUB checks the standard Booksellers edition with illustrations and shows errors and warnings. You can export a readable text report. It does not repair your book or keep the results after you close the checker.</p>
             <p>X-ray shows the files inside the Authors EPUB. The web export saves an enhanced-reading version as a ZIP, including Scenecraft presentation and audio. Listen using the orange icon in Library or the exported web-ready book.</p>
             <p>For a 6×9 paperback, <strong>Include Table of Contents</strong> starts unchecked and <strong>Include Chapter Headings</strong> starts checked each time you open PDF Options.</p>

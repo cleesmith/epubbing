@@ -2,7 +2,8 @@ import JSZip from 'jszip';
 import type { Book } from '@/types/book';
 import type { AppService } from '@/types/system';
 import { getLocalBookFilename } from '@/utils/book';
-import { makeSafeFilename } from '@/utils/misc';
+import { epubExportStem } from '@/lib/epub-export-name';
+import { extractEpubCover } from '@/lib/epub-cover';
 import { addPaperbackSetup } from '@/lib/paperback-epub';
 import { applyIllustrationChoice, type IllustrationChoice } from '@/lib/bookseller-illustrations';
 import { stripEpubForBookseller } from '@/lib/bookseller-strip';
@@ -21,8 +22,9 @@ export async function prepareEpubExport(
     signal?: AbortSignal;
     onProgress?: (message: string) => void;
     includeIllustrations?: IllustrationChoice;
+    offerCover?: boolean;
   } = {},
-): Promise<{ blob: Blob; filename: string }> {
+): Promise<{ blob: Blob; filename: string; cover?: Blob | null }> {
   const { signal, onProgress } = options;
   const label = epubVariantLabel(variant);
   signal?.throwIfAborted();
@@ -64,8 +66,15 @@ export async function prepareEpubExport(
     }).then(resolve, reject).finally(() => signal?.removeEventListener('abort', cancel));
   });
   signal?.throwIfAborted();
+  // Use the same ZIP, after any illustration removal. An absent or unreadable
+  // cover must never prevent the EPUB itself from downloading.
+  const cover = variant === 'booksellers' && options.offerCover
+    ? await extractEpubCover(zip).catch(() => null)
+    : undefined;
+  signal?.throwIfAborted();
   return {
     blob,
-    filename: `${makeSafeFilename(book.title)}${variant === 'booksellers' ? '-booksellers' : ''}${illustrated ? '' : '-no-illustrations'}.epub`,
+    cover,
+    filename: `${epubExportStem(book.title)}${variant === 'booksellers' ? '-booksellers' : ''}${illustrated ? '' : '-no-illustrations'}.epub`,
   };
 }
