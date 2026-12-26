@@ -29,6 +29,7 @@ export interface ParsedEpub {
   subtitle?: string;
   contributors?: Contributor[];
   publisherLogo?: string;
+  paperbackBlurb?: string;
   rights?: string;
   coverImage: Blob | null;
   sections: ParsedSection[];
@@ -89,7 +90,7 @@ export async function parseEpub(file: File): Promise<ParsedEpub> {
   const { title, author, contributors, language, publisher, rights, subtitle: opfSubtitle, manifest, spine, coverImageId } = parseContentOpf(contentOpf);
 
   // Extract SceneCraft meta.json if present (embedded by generateEPUB)
-  let sceneCraftMeta: { sections: Array<{ id: string; title: string; type?: string; sceneCraftConfig?: SceneCraftConfig }> } | null = null;
+  let sceneCraftMeta: { paperbackBlurb?: unknown; sections: Array<{ id: string; title: string; type?: string; sceneCraftConfig?: SceneCraftConfig }> } | null = null;
   const metaJsonFile = zip.file('OEBPS/meta.json');
   if (metaJsonFile) {
     try {
@@ -308,6 +309,7 @@ export async function parseEpub(file: File): Promise<ParsedEpub> {
     subtitle,
     contributors,
     publisherLogo: publisherLogo || undefined,
+    paperbackBlurb: typeof sceneCraftMeta?.paperbackBlurb === 'string' ? sceneCraftMeta.paperbackBlurb : undefined,
     rights: rights || undefined,
     coverImage,
     sections: orderedSections,

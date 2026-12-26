@@ -24,5 +24,15 @@ it('reports every field edit without Return, Tab, blur, or disabling the inputs'
     }
   }
   expect(changed).toHaveBeenCalledTimes(16);
+  const blurb = screen.getByLabelText(/Paperback back cover blurb/) as HTMLTextAreaElement;
+  blurb.focus();
+  const fullText = 'Smuffin\n\n' + 'word '.repeat(200);
+  for (const value of [fullText, 'Smuffin', '']) {
+    fireEvent.change(blurb, { target: { value } });
+    expect(changed.mock.calls.at(-1)![0].paperbackBlurb).toBe(value);
+    expect(blurb.value).toBe(value);
+    expect(document.activeElement).toBe(blurb);
+    if (value === fullText) expect(screen.getByText(/201 words/)).toBeTruthy();
+  }
   expect(screen.queryByRole('button', { name: /Save/ })).toBeNull();
 });

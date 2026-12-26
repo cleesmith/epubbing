@@ -10,6 +10,7 @@ export interface TitlePageFields {
   publisher?: string;
   contributors?: Contributor[];
   publisherLogo?: string; // Packaged image filename
+  paperbackBlurb?: string;
 }
 
 const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;')

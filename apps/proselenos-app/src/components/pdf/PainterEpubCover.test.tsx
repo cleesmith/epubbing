@@ -17,6 +17,7 @@ const button = 'Create a paperback cover using your EPUB cover';
 const show = (pages = 327) =>
   render(<PainterEpubCover zip={zip} pages={pages} title='Book A' author='A Writer' />);
 beforeEach(() => {
+  zip.remove('OEBPS/meta.json');
   history.replaceState(null, '', '/writer/library/');
   vi.stubGlobal('indexedDB', new IDBFactory());
   vi.mocked(extractEpubCover).mockResolvedValue(new Blob(['test'], { type: 'image/jpeg' }));
@@ -37,7 +38,9 @@ it('shares only on click and replaces one slot on the next click', async () => {
   const action = await screen.findByRole('button', { name: button });
   expect(extractEpubCover).toHaveBeenCalledWith(zip);
   expect(await indexedDB.databases()).toHaveLength(0);
+  const blurb = 'Words about Smuffin\n\nA second paragraph.';
   for (let i = 1; i <= 2; i++) {
+    zip.file('OEBPS/meta.json', JSON.stringify({ paperbackBlurb: i === 1 ? 'Prior blurb' : blurb }));
     fireEvent.click(action);
     expect(open).toHaveBeenCalledTimes(i);
     await waitFor(() => expect(replace).toHaveBeenCalledTimes(i));
@@ -54,9 +57,28 @@ it('shares only on click and replaces one slot on the next click', async () => {
   const rows = await new Promise<unknown[]>(resolve => { all.onsuccess = () => resolve(all.result); });
   db.close();
   expect(rows).toEqual([expect.objectContaining({
-    token: urls[1]!.hash.split('transfer=')[1], title: 'Book A', author: 'A Writer', pages: 327,
+    token: urls[1]!.hash.split('transfer=')[1], title: 'Book A', author: 'A Writer', pages: 327, blurb,
   })]);
 });
+
+it.each([undefined, 'broken', '{"paperbackBlurb":42}', '{"paperbackBlurb":"  "}'])(
+  'shares artwork without a blurb for metadata %s', async meta => {
+    if (meta) zip.file('OEBPS/meta.json', meta);
+    const replace = vi.fn();
+    vi.spyOn(window, 'open').mockReturnValue({ location: { replace } } as unknown as Window);
+    show();
+    fireEvent.click(await screen.findByText(button));
+    await waitFor(() => expect(replace).toHaveBeenCalledOnce());
+    const db = await new Promise<IDBDatabase>(resolve => {
+      const req = indexedDB.open('WriterPainter');
+      req.onsuccess = () => resolve(req.result);
+    });
+    const read = db.transaction('transfers').objectStore('transfers').get('paperback');
+    const row = await new Promise<{ blurb?: string }>(resolve => { read.onsuccess = () => resolve(read.result); });
+    db.close();
+    expect(row.blurb).toBeUndefined();
+  },
+);
 
 it('does not store a cover when the browser blocks the new tab', async () => {
   vi.spyOn(window, 'open').mockReturnValue(null);

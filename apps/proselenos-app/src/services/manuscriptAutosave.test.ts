@@ -25,6 +25,7 @@ it('commits rapid text, heading, and all Title Page fields before the Library sn
     save.enqueue({ kind: 'section', id: 'section-002', fields: { xhtml: `<p>Text ${i} &amp; words</p>` } });
     save.enqueue({ kind: 'section', id: 'section-002', fields: { title: `Heading ${i}` } });
     save.enqueue({ kind: 'title-page', id: 'section-001', fields: {
+      paperbackBlurb: `First line\n\nPrivate blurb ${i}`,
       title: `Title ${i}`, subtitle: `Subtitle ${i}`, author: `Author ${i}`, publisher: `Publisher ${i}`,
     } });
   }
@@ -33,7 +34,20 @@ it('commits rapid text, heading, and all Title Page fields before the Library sn
   expect(saved).toMatchObject({ title: 'Title 99', subtitle: 'Subtitle 99', author: 'Author 99', publisher: 'Publisher 99' });
   expect(saved?.sections[1]).toMatchObject({ title: 'Heading 99', xhtml: '<p>Text 99 &amp; words</p>' });
   expect(saved?.sections[0]?.xhtml).toContain('TITLE 99');
+  expect(saved?.sections[0]?.xhtml).not.toContain('Private blurb');
+  expect(saved?.paperbackBlurb).toBe('First line\n\nPrivate blurb 99');
+  expect((await loadWorkingCopyMeta())?.paperbackBlurb).toBe(saved?.paperbackBlurb);
   expect(await loadWorkingCopyMeta()).toMatchObject({ title: 'Title 99', publisher: 'Publisher 99' });
+});
+
+it('clears a paperback blurb from both saved records without editing the title page text', async () => {
+  const fields = { title: 'Book', author: 'Writer' };
+  await saveTitlePageMetadata('section-001', { ...fields, paperbackBlurb: 'Back cover' });
+  const previous = (await loadFullWorkingCopy())?.sections[0]?.xhtml;
+  await saveTitlePageMetadata('section-001', { ...fields, paperbackBlurb: '' });
+  expect((await loadWorkingCopyMeta())?.paperbackBlurb).toBe('');
+  expect((await loadFullWorkingCopy())?.paperbackBlurb).toBe('');
+  expect((await loadFullWorkingCopy())?.sections[0]?.xhtml).toBe(previous);
 });
 
 it('saves an empty heading and empty text without substituting old values', async () => {

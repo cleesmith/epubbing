@@ -14,6 +14,19 @@ export default function PainterEpubCover(props: Props) {
   return <CoverAction {...props} />;
 }
 
+// Use the Authors EPUB behind this proof, even if another book is open in Authors.
+async function readBlurb(zip: JSZip): Promise<string | undefined> {
+  const file = zip.file('OEBPS/meta.json');
+  if (!file) return;
+  try {
+    const value = JSON.parse(await file.async('string'))?.paperbackBlurb;
+    return typeof value === 'string' && value.trim() ? value : undefined;
+  } catch {
+    // Older or imported books can have unrelated metadata. Still send the cover.
+    return undefined;
+  }
+}
+
 function CoverAction({ zip, pages, title, author }: Props) {
   const [cover, setCover] = useState<Blob | null>(null);
   const [note, setNote] = useState('');
@@ -52,7 +65,7 @@ function CoverAction({ zip, pages, title, author }: Props) {
     setNote('');
     try {
       tab.opener = null;
-      const href = await preparePainterLink({ pages, title, author, cover });
+      const href = await preparePainterLink({ pages, title, author, cover, blurb: await readBlurb(zip) });
       if (!tab.closed) tab.location.replace(href);
     } catch {
       tab.close();

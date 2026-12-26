@@ -5,6 +5,7 @@ interface PaperbackTransfer {
   title: string;
   author: string;
   cover: Blob;
+  blurb?: string;
 }
 
 export async function preparePainterLink(book: PaperbackTransfer): Promise<string> {

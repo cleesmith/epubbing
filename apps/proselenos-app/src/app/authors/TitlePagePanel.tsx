@@ -42,6 +42,8 @@ export default function TitlePagePanel({
   const [preview, setPreview] = useState('');
   const [logoError, setLogoError] = useState('');
   const contributors = metadata.contributors || [];
+  const blurb = metadata.paperbackBlurb ?? '';
+  const blurbWords = blurb.match(/\S+/g)?.length ?? 0;
 
   useLayoutEffect(() => {
     const field = subtitleRef.current;
@@ -84,7 +86,7 @@ export default function TitlePagePanel({
     background: theme.inputBg, color: theme.text, border: `1px solid ${theme.border}`,
     borderRadius: 4, padding: 8, fontFamily: 'inherit', fontSize: 14, minWidth: 0,
   };
-  const handleChange = (field: 'title' | 'author' | 'subtitle' | 'publisher', value: string) => {
+  const handleChange = (field: 'title' | 'author' | 'subtitle' | 'publisher' | 'paperbackBlurb', value: string) => {
     onChange({ ...metadata, [field]: value });
   };
 
@@ -336,6 +338,27 @@ export default function TitlePagePanel({
                 onChange({ ...metadata, publisherLogo: name }, file);
               }} />
             {logoError && <p role="alert">{logoError}</p>}
+          </div>
+          <div>
+            <label htmlFor="paperback-blurb" style={{ display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 4 }}>
+              Paperback back cover blurb (optional)
+            </label>
+            <textarea
+              id="paperback-blurb"
+              aria-describedby="blurb-help blurb-count"
+              rows={6}
+              value={blurb}
+              onChange={e => handleChange('paperbackBlurb', e.target.value)}
+              style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', resize: 'vertical' }}
+            />
+            <p id="blurb-count" style={{ marginTop: 4, fontSize: 12, fontWeight: blurbWords > 200 ? 600 : 400 }}>
+              {blurbWords} {blurbWords === 1 ? 'word' : 'words'} · {blurbWords > 200
+                ? 'Over the suggested 200 words. Painter may ask you to shorten the copy.'
+                : 'Aim for 200 words or fewer.'}
+            </p>
+            <p id="blurb-help" style={{ marginTop: 4, fontSize: 12 }}>
+              Saved with your Authors EPUB for paperback covers in Painter. Hidden from readers and excluded from the Booksellers EPUB and interior PDF.
+            </p>
           </div>
         </div>
       </div>

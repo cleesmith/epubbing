@@ -360,6 +360,7 @@ export interface WorkingCopyMeta {
   subtitle?: string;
   contributors?: Contributor[];
   publisherLogo?: string;
+  paperbackBlurb?: string;
   publisher?: string;
   rights?: string;        // Copyright statement
   description?: string;   // Book blurb
@@ -402,6 +403,7 @@ export interface ManuscriptMeta {
   subtitle?: string;
   contributors?: Contributor[];
   publisherLogo?: string;
+  paperbackBlurb?: string;
   publisher?: string;
   rights?: string;
   description?: string;
@@ -1110,6 +1112,7 @@ export interface FullWorkingCopy {
   subtitle?: string;
   contributors?: Contributor[];
   publisherLogo?: string;
+  paperbackBlurb?: string;
   publisher?: string;
   rights?: string;
   coverImage: Blob | null;
@@ -1151,6 +1154,7 @@ export async function loadFullWorkingCopy(): Promise<FullWorkingCopy | null> {
       subtitle: newMeta.subtitle,
       contributors: newMeta.contributors,
       publisherLogo: newMeta.publisherLogo,
+      paperbackBlurb: newMeta.paperbackBlurb,
       publisher: newMeta.publisher,
       rights: newMeta.rights,
       coverImage,
@@ -1185,6 +1189,7 @@ export async function loadFullWorkingCopy(): Promise<FullWorkingCopy | null> {
     subtitle: oldMeta.subtitle,
     contributors: oldMeta.contributors,
     publisherLogo: oldMeta.publisherLogo,
+    paperbackBlurb: oldMeta.paperbackBlurb,
     publisher: oldMeta.publisher,
     rights: oldMeta.rights,
     coverImage,
@@ -1206,6 +1211,7 @@ export async function saveFullWorkingCopy(epub: {
   subtitle?: string;
   contributors?: Contributor[];
   publisherLogo?: string;
+  paperbackBlurb?: string;
   publisher?: string;
   rights?: string;
   coverImage: Blob | null;
@@ -1283,6 +1289,7 @@ export async function saveFullWorkingCopy(epub: {
     subtitle: epub.subtitle,
     contributors: epub.contributors,
     publisherLogo: epub.publisherLogo,
+    paperbackBlurb: epub.paperbackBlurb,
     publisher: epub.publisher,
     rights: epub.rights,
     coverImageId,
@@ -1299,6 +1306,7 @@ export async function saveFullWorkingCopy(epub: {
     subtitle: epub.subtitle,
     contributors: epub.contributors,
     publisherLogo: epub.publisherLogo,
+    paperbackBlurb: epub.paperbackBlurb,
     publisher: epub.publisher,
     rights: epub.rights,
     sectionIds: sectionMetas.map(s => s.id),

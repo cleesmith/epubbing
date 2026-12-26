@@ -34,6 +34,7 @@ Books enter through Authors. **Save EPUB to Library** saves a fresh copy in Libr
 
 Select the **Title Page** or a section in the sidebar to edit it. Add and arrange chapters, front matter, and back matter as your book takes shape.
 
+- **Paperback back cover blurb (optional)** appears below the publisher logo. Type or paste paragraphs and aim for 200 words or fewer. The count is a guide. Writer saves the full text as you type. Choose **Save EPUB to Library** to update the Authors EPUB. Importing that edition restores the blurb. Readers never see it, and it is excluded from the Booksellers EPUB and interior PDF.
 - On the **Title Page**, press **Return** in **Subtitle** to choose where a new line begins. **+ Add contributor** credits another author or illustrator. **Choose logo** places a PNG or JPEG above the publisher name. These details carry into your EPUBs and paperback interiors.
 - The **full editor** provides formatting and images.
 - Reopen Authors to return to the top of the last chapter or section you selected in your working copy.
@@ -116,6 +117,8 @@ The publisher logo stays on the title page. PDF options do not affect EPUB expor
 Writer reflows the text and counts the pages for each PDF. The illustrated and unillustrated editions may need different spine widths. For a 6 × 9 PDF with 24–830 pages, choose **Open in Painter to create a paperback book cover** from the proof you plan to print. Painter opens in a new tab with that proof’s page count filled in.
 
 To reuse a 1838 × 2775 px JPEG or PNG from that same EPUB, choose **Create a paperback cover using your EPUB cover**. Painter fills in the title, author and page count, places the original front artwork and suggests a solid back and spine color. Check the ink and paper, adjust the color if needed, then choose **Create cover**. Spine text starts at 80 print pages. If your book has no suitable cover, the page-count link still works. Neither option changes your EPUB or PDF.
+
+The artwork link includes the blurb saved with the book used for that proof. Painter fits it on **Back text** above the barcode in 10–18 pt EB Garamond. If it needs more room, shorten it or remove blank lines in Painter. Edits there leave the original in Writer unchanged. An empty blurb leaves the back clear.
 
 The artwork transfer works offline after both apps have been prepared in the same browser, with Writer at `/writer/` and Painter at `/ridgepaint/` on the same protocol, host and port. Separate local servers support the original page-count link. Only a click on the new option writes to the shared `WriterPainter` IndexedDB database. Each request replaces the single pending record. Painter removes it on receipt. Only the page count and a one-time identifier travel in the link.
 

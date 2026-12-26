@@ -197,7 +197,7 @@ const PdfModal: React.FC<PdfModalProps> = ({
               </tr>)}</tbody>
             </table>
           </div>}
-          <div className='mb-4 flex flex-wrap items-center justify-center gap-4'>
+          <div className='mb-4 flex flex-col items-center gap-4'>
             <a className='btn btn-primary' href={proof.url} target='_blank' rel='noreferrer' onClick={event => {
               event.preventDefault();
               setError(proof.open() ? '' : 'Allow a new tab for Writer, then click the link again.');

@@ -38,6 +38,30 @@ describe('Writer title page', () => {
   });
   afterAll(() => { if (needsArrayBuffer) Reflect.deleteProperty(Blob.prototype, 'arrayBuffer'); });
 
+  it('round trips a blurb only in Authors metadata, outside every readable file', async () => {
+    const paperbackBlurb = 'BackOnly917 & <cats> “Smuffin”\n\nOne more line.\n';
+    const zip = await JSZip.loadAsync(await generateEpubFromWorkingCopy(
+      { ...fields, paperbackBlurb }, [], null, [{ filename: logo, blob: image }],
+    ));
+    const meta = 'OEBPS/meta.json';
+    const matchingFiles = async () => {
+      const matches: string[] = [];
+      for (const entry of Object.values(zip.files)) {
+        if (!entry.dir && (await entry.async('string')).includes('BackOnly917')) matches.push(entry.name);
+      }
+      return matches;
+    };
+    expect(await matchingFiles()).toEqual([meta]);
+    const read = async () => parseEpub(await zip.generateAsync({ type: 'uint8array' }) as unknown as File);
+    expect((await read()).paperbackBlurb).toBe(paperbackBlurb);
+    const proof = await resolveTitlePageText(zip, await getSpineItems(zip), { title: fields.title });
+    expect(JSON.stringify(proof)).not.toContain('BackOnly917');
+    await stripEpubForBookseller(zip);
+    expect(zip.file(meta)).toBeNull();
+    expect(await matchingFiles()).toEqual([]);
+    expect((await read()).paperbackBlurb).toBeUndefined();
+  });
+
   it.each(['Authors', 'Booksellers'])('round trips the %s edition including literal line breaks and print artwork', async edition => {
     const book = await generateEpubFromWorkingCopy(fields, [], null, [{ filename: logo, blob: image }]);
     const zip = await JSZip.loadAsync(book);

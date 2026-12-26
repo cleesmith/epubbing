@@ -1,6 +1,6 @@
 // Auto-generated at build time - do not edit manually
-// Version: 1a2b2729d55
-const CACHE_VERSION = '1a2b2729d55';
+// Version: 1a2b29655f0
+const CACHE_VERSION = '1a2b29655f0';
 const APP_ROOT = new URL('./', self.location.href);
 const CACHE_PREFIX = 'epubbing-' + encodeURIComponent(APP_ROOT.pathname) + '-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;

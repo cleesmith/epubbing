@@ -187,6 +187,7 @@ export async function generateEpubFromWorkingCopy(
     subtitle: meta.subtitle || '',
     contributors: meta.contributors,
     publisherLogo: meta.publisherLogo,
+    paperbackBlurb: meta.paperbackBlurb,
     author: meta.author || 'Unknown Author',
     publisher: meta.publisher || 'Independent Publisher',
     aboutAuthor: '', // Could add to WorkingCopyMeta later
@@ -376,7 +377,10 @@ async function generateEPUB(
 
   // 8b. Embed meta.json with section types + SceneCraft configs (for round-trip fidelity)
   const allChapters = [...chapters, ...(noMatterSections || [])];
+  // This file is removed wholesale from the Booksellers edition. Keep the
+  // paperback copy out of the title XHTML, package description and spine.
   const epubMeta = {
+    ...(metadata.paperbackBlurb?.trim() ? { paperbackBlurb: metadata.paperbackBlurb } : {}),
     sections: allChapters.map(ch => ({
       id: ch.id,
       title: ch.title,

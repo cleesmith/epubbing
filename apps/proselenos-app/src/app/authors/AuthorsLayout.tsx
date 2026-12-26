@@ -659,6 +659,7 @@ export default function AuthorsLayout({
             subtitle: parsed.subtitle,
             contributors: parsed.contributors,
             publisherLogo: parsed.publisherLogo,
+            paperbackBlurb: parsed.paperbackBlurb,
             publisher: parsed.publisher,
             rights: parsed.rights,
             coverImage: parsed.coverImage,
@@ -1830,6 +1831,7 @@ export default function AuthorsLayout({
               subtitle: bookMeta?.subtitle ?? '',
               contributors: bookMeta?.contributors,
               publisherLogo: bookMeta?.publisherLogo,
+              paperbackBlurb: bookMeta?.paperbackBlurb,
               author: bookMeta?.author ?? epub?.author ?? '',
               publisher: bookMeta?.publisher ?? '',
             }}
