@@ -6,6 +6,7 @@ import { Book } from '@/types/book';
 import { BookMetadata } from '@/libs/document';
 import { formatPublisher } from '@/utils/book';
 import { createPdfProofUrl } from '@/lib/pdf-proof-url';
+import PainterEpubCover from './PainterEpubCover';
 import PainterCoverLink from './PainterCoverLink';
 import type { PdfContentOptions } from './PdfOptionsDialog';
 import { rememberPdfPageCount } from '@/lib/pdf-proof-page-count';
@@ -22,7 +23,7 @@ interface PdfModalProps extends PdfContentOptions {
   onClose: () => void;
 }
 
-type Proof = ReturnType<typeof createPdfProofUrl> & { pages: number; version: string; fontUsage: PdfFontUsage[] };
+type Proof = ReturnType<typeof createPdfProofUrl> & { pages: number; title: string; version: string; fontUsage: PdfFontUsage[] };
 
 const PdfModal: React.FC<PdfModalProps> = ({
   book, bookMeta, isOpen, onClose, source, includeToc, includeChapterHeadings, includeIllustrations,
@@ -108,7 +109,7 @@ const PdfModal: React.FC<PdfModalProps> = ({
         const version = /^%PDF-(\d+\.\d+)/.exec(header)?.[1] ?? '';
         const fontUsage = await collectPdfFontUsage(layout, pause);
         if (cancelled()) return;
-        created = { ...createPdfProofUrl(blob), pages, version, fontUsage };
+        created = { ...createPdfProofUrl(blob), pages, title: titlePage.title, version, fontUsage };
         rememberPdfPageCount(book, pages);
         setProof(created); setPhase('ready');
       } catch (err) {
@@ -203,6 +204,7 @@ const PdfModal: React.FC<PdfModalProps> = ({
             }}>Open PDF proof in a new tab</a>
             <PainterCoverLink pages={proof.pages} />
           </div>
+          <PainterEpubCover key={proof.url} zip={source.zip} pages={proof.pages} title={proof.title} author={book.author || ''} />
           <p className='text-base-content/60 mb-2 text-sm'>Preview your PDF, then use the PDF viewer’s save control to export a copy.</p>
           <p className='text-base-content/60 mb-4 text-sm'>In Safari, you can also open it in Preview and save it there.</p>
         </>}

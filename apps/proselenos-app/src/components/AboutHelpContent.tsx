@@ -48,7 +48,7 @@ export default function AboutHelpContent({ page }: { page: 'authors' | 'library'
             <p>In Library, use Ebook Plus to export a Booksellers EPUB, an editable Authors EPUB or a paperback interior PDF.</p>
             <p>For a 6×9 paperback, PDF Options starts with chapter headings on and the table of contents off.</p>
             <p>For books with chapter pictures, the Booksellers EPUB and 6×9 PDF exports each offer <strong>Include Illustrations</strong>. Uncheck it to omit pictures and attached captions from that export. The publisher logo stays. Your editable Authors EPUB keeps every illustration.</p>
-            <p>For a 6×9 cover, generate the interior PDF first. If it has 24–830 pages, the proof window offers a link to Painter with the page count filled in.</p>
+            <p>For a 6×9 cover, generate the interior PDF first. If it has 24–830 pages, the proof window offers a link to Painter with the page count filled in. To start with your artwork too, choose <strong>Create a paperback cover using your EPUB cover</strong> for a 1838 × 2775 px JPEG or PNG.</p>
             <p>Authors Menu also offers Cover, TXT, DOCX, and X-Ray. TXT and DOCX export your writing in those formats; X-Ray lets you look inside the EPUB.</p>
             <p>Choose <strong>Menu → Cover</strong> to generate a JPEG at 1838 × 2775 px and 300 DPI. To use your own finished cover, click the cover in the sidebar and choose a JPEG measuring exactly 1838 × 2775 px. The upload can have any DPI or no DPI tag. This requirement applies only to finished covers.</p>
             <p>When you open an EPUB with a different cover size, Writer keeps the original. You can continue writing right away, dismiss the notice with <strong>Keep Current Cover</strong>, or choose <strong>Replace Cover</strong> to select a new image.</p>
@@ -83,6 +83,8 @@ export default function AboutHelpContent({ page }: { page: 'authors' | 'library'
             <p>For a 6×9 paperback, <strong>Include Table of Contents</strong> starts unchecked and <strong>Include Chapter Headings</strong> starts checked each time you open PDF Options.</p>
             <p><strong>Include Illustrations</strong> appears only for books with chapter pictures. It starts checked. Uncheck it to omit those pictures and their captions. Writer reflows the text and counts the pages again. The publisher logo stays on the title page. PDF options do not affect EPUB exports.</p>
             <p>For a 6×9 PDF with 24–830 pages, choose <strong>Open in Painter to create a paperback book cover</strong> in the proof window. Painter opens in a new tab with that proof’s page count. Use the proof for the edition you plan to print.</p>
+            <p>Choose <strong>Create a paperback cover using your EPUB cover</strong> to bring the 1838 × 2775 px front image, title, author and page count into Painter. Check the paper stock and change the suggested back and spine color if you like. Painter adds spine text from 80 print pages. Your EPUB and PDF stay unchanged.</p>
+            <p>This works offline once both apps are ready in the same browser on the same site. Each click replaces any pending cover. Painter clears the transfer when it reads it.</p>
             <p>No Matter author notes are excluded from the Booksellers EPUB and paperback PDFs.</p>
           </HelpSection>
 

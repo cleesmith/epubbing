@@ -115,6 +115,10 @@ The publisher logo stays on the title page. PDF options do not affect EPUB expor
 
 Writer reflows the text and counts the pages for each PDF. The illustrated and unillustrated editions may need different spine widths. For a 6 × 9 PDF with 24–830 pages, choose **Open in Painter to create a paperback book cover** from the proof you plan to print. Painter opens in a new tab with that proof’s page count filled in.
 
+To reuse a 1838 × 2775 px JPEG or PNG from that same EPUB, choose **Create a paperback cover using your EPUB cover**. Painter fills in the title, author and page count, places the original front artwork and suggests a solid back and spine color. Check the ink and paper, adjust the color if needed, then choose **Create cover**. Spine text starts at 80 print pages. If your book has no suitable cover, the page-count link still works. Neither option changes your EPUB or PDF.
+
+The artwork transfer works offline after both apps have been prepared in the same browser, with Writer at `/writer/` and Painter at `/ridgepaint/` on the same protocol, host and port. Separate local servers support the original page-count link. Only a click on the new option writes to the shared `WriterPainter` IndexedDB database. Each request replaces the single pending record. Painter removes it on receipt. Only the page count and a one-time identifier travel in the link.
+
 ## Check your Booksellers EPUB
 
 In Ebook Plus, **Check EPUB** checks the standard Booksellers edition with illustrations and shows errors and warnings. You can export a readable text report.
