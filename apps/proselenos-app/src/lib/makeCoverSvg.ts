@@ -24,6 +24,36 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
+// Reuse the embedded fonts across automatic updates and the generator tabs.
+let fontLoad: Promise<{ regB64: string; boldB64: string }> | undefined;
+function coverFonts() {
+  fontLoad ??= loadCoverFonts().catch(error => {
+    fontLoad = undefined;
+    throw error;
+  });
+  return fontLoad;
+}
+
+async function loadCoverFonts() {
+  // Fetch fonts from /public/fonts/
+  const [regBuf, boldBuf] = await Promise.all([
+    fetch(appPath("/fonts/EBGaramond-Regular.ttf")).then((r) => r.arrayBuffer()),
+    fetch(appPath("/fonts/EBGaramond-Bold.ttf")).then((r) => r.arrayBuffer()),
+  ]);
+
+  const regB64 = bytesToBase64(new Uint8Array(regBuf));
+  const boldB64 = bytesToBase64(new Uint8Array(boldBuf));
+
+  // Load fonts into document for Canvas text measurement
+  const ffReg = new FontFace("EBGaramondEmbed", regBuf, { weight: "400", style: "normal" });
+  const ffBold = new FontFace("EBGaramondEmbed", boldBuf, { weight: "700", style: "normal" });
+  await Promise.all([ffReg.load(), ffBold.load()]);
+  document.fonts.add(ffReg);
+  document.fonts.add(ffBold);
+  await document.fonts.ready;
+  return { regB64, boldB64 };
+}
+
 function esc(s: string): string {
   return s
     .replaceAll("&", "&amp;")
@@ -91,22 +121,7 @@ export async function makeCoverSvg({
   fontColor?: string;
   bgImageDataUrl?: string;
 }): Promise<string> {
-  // Fetch fonts from /public/fonts/
-  const [regBuf, boldBuf] = await Promise.all([
-    fetch(appPath("/fonts/EBGaramond-Regular.ttf")).then((r) => r.arrayBuffer()),
-    fetch(appPath("/fonts/EBGaramond-Bold.ttf")).then((r) => r.arrayBuffer()),
-  ]);
-
-  const regB64 = bytesToBase64(new Uint8Array(regBuf));
-  const boldB64 = bytesToBase64(new Uint8Array(boldBuf));
-
-  // Load fonts into document for Canvas text measurement
-  const ffReg = new FontFace("EBGaramondEmbed", regBuf, { weight: "400", style: "normal" });
-  const ffBold = new FontFace("EBGaramondEmbed", boldBuf, { weight: "700", style: "normal" });
-  await Promise.all([ffReg.load(), ffBold.load()]);
-  document.fonts.add(ffReg);
-  document.fonts.add(ffBold);
-  await document.fonts.ready;
+  const { regB64, boldB64 } = await coverFonts();
 
   // Convert title to uppercase for SE style
   const upperTitle = title.toUpperCase();
@@ -296,22 +311,7 @@ export async function makeTypographySvg({
   author: string;
   fontColor?: string;
 }): Promise<string> {
-  // Fetch fonts from /public/fonts/
-  const [regBuf, boldBuf] = await Promise.all([
-    fetch(appPath("/fonts/EBGaramond-Regular.ttf")).then((r) => r.arrayBuffer()),
-    fetch(appPath("/fonts/EBGaramond-Bold.ttf")).then((r) => r.arrayBuffer()),
-  ]);
-
-  const regB64 = bytesToBase64(new Uint8Array(regBuf));
-  const boldB64 = bytesToBase64(new Uint8Array(boldBuf));
-
-  // Load fonts into document for Canvas text measurement
-  const ffReg = new FontFace("EBGaramondEmbed", regBuf, { weight: "400", style: "normal" });
-  const ffBold = new FontFace("EBGaramondEmbed", boldBuf, { weight: "700", style: "normal" });
-  await Promise.all([ffReg.load(), ffBold.load()]);
-  document.fonts.add(ffReg);
-  document.fonts.add(ffBold);
-  await document.fonts.ready;
+  const { regB64, boldB64 } = await coverFonts();
 
   // Convert title to uppercase for SE style
   const upperTitle = title.toUpperCase();

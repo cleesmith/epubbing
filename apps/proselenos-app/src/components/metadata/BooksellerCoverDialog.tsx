@@ -78,7 +78,7 @@ export default function BooksellerCoverDialog({ cover, title, onClose }: Props) 
             )}
           </>
         ) : (
-          <p role='status'>{!cover ? 'No cover image was found in this EPUB.' : error || 'Preparing cover preview…'}</p>
+          <p role='status'>{!cover ? 'This EPUB has no cover image. To add one, fill in Title and Author in Authors and choose Save EPUB to Library.' : error || 'Preparing cover preview…'}</p>
         )}
         <div className='flex flex-wrap justify-center gap-3'>
           {preview && (

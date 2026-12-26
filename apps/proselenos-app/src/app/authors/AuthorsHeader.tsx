@@ -353,7 +353,7 @@ export default function AuthorsHeader({
                 display: 'block',
                 width: '100%',
                 padding: '8px 12px',
-                background: 'none',
+                background: 'rgba(239, 68, 68, 0.36)',
                 border: 'none',
                 textAlign: 'left',
                 cursor: 'pointer',

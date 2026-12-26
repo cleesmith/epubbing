@@ -21,6 +21,7 @@ interface TitlePagePanelProps {
   isDarkMode: boolean;
   onToggleSidebar: () => void;
   metadata: BookMetadata;
+  coverStatus?: string;
   onChange: (metadata: BookMetadata, logoFile?: Blob) => void;
 }
 
@@ -29,6 +30,7 @@ export default function TitlePagePanel({
   isDarkMode,
   onToggleSidebar,
   metadata,
+  coverStatus,
   onChange,
 }: TitlePagePanelProps) {
   const borderColor = isDarkMode ? '#404040' : '#e5e5e5';
@@ -244,6 +246,9 @@ export default function TitlePagePanel({
                 outline: 'none',
               }}
             />
+            <div role="status" style={{ color: theme.text, fontSize: '13px', lineHeight: '20px', minHeight: '20px' }}>
+              {coverStatus}
+            </div>
           </div>
 
           <div>

@@ -42,7 +42,7 @@ const topRowItems: HelpItem[] = [
   {
     icon: <MdOutlineFileDownload size={ICON_SIZE} className="fill-green-500" />,
     name: 'Export Booksellers EPUB',
-    description: 'For books with chapter pictures, Include Illustrations starts checked. Uncheck it to omit pictures, attached captions and image files. The cover and publisher logo stay. After export, choose Export Cover (.jpg) to download the front cover at its original pixel dimensions and 300 DPI. If the size differs from 1838 × 2775 px, you can keep it or replace it later in Authors.',
+    description: 'For books with chapter pictures, Include Illustrations starts checked. Uncheck it to omit pictures, attached captions and image files. The cover and publisher logo stay. If your book has no cover, you can still export it. To get an automatic cover, fill in Title and Author in Authors and choose Save EPUB to Library. After export, choose Export Cover (.jpg) to download the front cover at its original pixel dimensions and 300 DPI. If the size differs from 1838 × 2775 px, you can keep it or replace it later in Authors.',
   },
   {
     icon: <MdOutlineAutoStories size={ICON_SIZE} className="fill-blue-500" />,

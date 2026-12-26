@@ -5,6 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import AuthorsLayout from './AuthorsLayout';
 import { getTheme } from '../shared/theme';
 import { saveFullWorkingCopy, loadFullWorkingCopy, saveSectionEdits, deleteSection, replaceTextWorkingCopy } from '@/services/manuscriptStorage';
+import { makeCoverJpegFile } from '@/lib/makeCoverSvg';
+import { AUTO_COVER_ID, loadWorkingCopyMeta, saveManuscriptCover } from '@/services/manuscriptStorage';
 import { generateEpubFromWorkingCopy } from '@/lib/epub-generator';
 import { reserveLibraryReview } from '@/utils/library-tab';
 
@@ -19,6 +21,9 @@ vi.mock('../shared/alerts', () => ({ showAlert: vi.fn(), showConfirm: vi.fn(asyn
 vi.mock('@/utils/library-tab', () => ({
   findLibraryTab: vi.fn(() => true),
   reserveLibraryReview: vi.fn(() => ({ confirmPublished: vi.fn(async () => {}), open: vi.fn(), cancel: vi.fn() })),
+}));
+vi.mock('@/lib/makeCoverSvg', () => ({
+  makeCoverJpegFile: vi.fn(async () => new File(['art'], 'cover.jpg', { type: 'image/jpeg' })),
 }));
 vi.mock('@/lib/epub-generator', () => ({ generateEpubFromWorkingCopy: vi.fn(async () => new Uint8Array([1])) }));
 vi.mock('@/services/environment', () => ({ default: { getAppService: async () => ({}) } }));
@@ -103,6 +108,8 @@ it('saves every Title Page field while focused and publishes the last keystroke'
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Final title' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save EPUB to Library' }));
   await waitFor(() => expect(generateEpubFromWorkingCopy).toHaveBeenCalledOnce());
+  expect(makeCoverJpegFile).toHaveBeenCalledExactlyOnceWith({ title: 'Final title', author: 'Author changed' });
+  expect(vi.mocked(generateEpubFromWorkingCopy).mock.calls[0]![2]).toBeTruthy();
   expect(vi.mocked(generateEpubFromWorkingCopy).mock.calls[0]![0]).toMatchObject({ title: 'Final title', subtitle: 'Subtitle changed', author: 'Author changed', publisher: 'Publisher changed' });
   await waitFor(() => expect(screen.getByRole('button', { name: 'Save EPUB to Library' })).toHaveProperty('disabled', false));
 });
@@ -232,4 +239,50 @@ it('publishes a picked logo, contributor edits and subtitle breaks before leavin
   const [meta, , , images] = vi.mocked(generateEpubFromWorkingCopy).mock.calls[0]!;
   expect(meta).toMatchObject({ subtitle: 'Page line one\nPage line two', contributors: [{ role: 'illustrator', name: 'Clee Smith' }] });
   expect(images?.map(i => i.filename)).toContain(meta.publisherLogo);
+});
+
+it('waits for a pause, ignores a superseded render, and publishes the latest cover', async () => {
+  await openAuthors();
+  const title = screen.getByLabelText('Title');
+  title.focus();
+  let finish!: (image: File) => void;
+  vi.mocked(makeCoverJpegFile).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  fireEvent.change(title, { target: { value: 'First draft' } });
+  fireEvent.change(title, { target: { value: 'Second draft' } });
+  expect(makeCoverJpegFile).not.toHaveBeenCalled();
+  await screen.findByText('Generating your book cover…', {}, { timeout: 3000 });
+  expect(makeCoverJpegFile).toHaveBeenCalledExactlyOnceWith({ title: 'Second draft', author: 'Writer' });
+  expect(document.activeElement).toBe(title);
+  fireEvent.click(screen.getByRole('button', { name: 'Save EPUB to Library' }));
+  fireEvent.change(title, { target: { value: 'Final draft' } });
+  await act(async () => finish(new File(['old'], 'cover.jpg')));
+  await waitFor(() => expect(generateEpubFromWorkingCopy).toHaveBeenCalledOnce());
+  expect(makeCoverJpegFile).toHaveBeenCalledTimes(2);
+  expect(makeCoverJpegFile).toHaveBeenLastCalledWith({ title: 'Final draft', author: 'Writer' });
+  expect(await loadWorkingCopyMeta()).toMatchObject({ title: 'Final draft', coverImageId: AUTO_COVER_ID });
+});
+
+it('keeps manual covers through edits and allows export with missing title page details', async () => {
+  const first = await openAuthors();
+  fireEvent.change(screen.getByLabelText('Author'), { target: { value: 'Anonymous' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save EPUB to Library' }));
+  await waitFor(() => expect(generateEpubFromWorkingCopy).toHaveBeenCalledOnce());
+  expect(vi.mocked(generateEpubFromWorkingCopy).mock.calls[0]![2]).toBeNull();
+  first.unmount();
+  await saveManuscriptCover(new Blob(['custom']), 'cover.jpg');
+  await openAuthors();
+  fireEvent.change(screen.getByLabelText('Author'), { target: { value: 'Clee Smith' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save EPUB to Library' }));
+  await waitFor(() => expect(generateEpubFromWorkingCopy).toHaveBeenCalledTimes(2));
+  expect(makeCoverJpegFile).not.toHaveBeenCalled();
+  expect((await loadWorkingCopyMeta())?.coverImageId).toBe('cover.jpg');
+});
+
+it('keeps the text and lets the author publish if cover generation fails', async () => {
+  await openAuthors();
+  vi.mocked(makeCoverJpegFile).mockRejectedValueOnce(new Error('Font unavailable'));
+  fireEvent.click(screen.getByRole('button', { name: 'Save EPUB to Library' }));
+  await screen.findByText(/couldn’t create the cover/);
+  await waitFor(() => expect(generateEpubFromWorkingCopy).toHaveBeenCalledOnce());
+  expect((await loadFullWorkingCopy())?.sections[2]?.xhtml).toBe('<p>Original A</p>');
 });

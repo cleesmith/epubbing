@@ -22,6 +22,10 @@ export interface ManuscriptSettings {
   aboutAuthor: string;
 }
 
+// Only automatic artwork uses this working-copy key. Chosen and imported covers
+// always use cover.<extension>, even when they came from Cover Generator.
+export const AUTO_COVER_ID = 'automatic-cover.jpg';
+
 export interface CoverSettings {
   bgColor: string;
   fontColor: string;
@@ -492,10 +496,16 @@ export async function saveTitlePageMetadata(sectionId: string, fields: TitlePage
             store.put({ key: 'publisher-logos/' + fields.publisherLogo, value: logoFile });
             changed = true;
           }
-          result = { meta: { ...before, ...fields }, xhtml: updated };
+          // Invalidate only the generated JPEG when its text changes. A reload
+          // before the next render will pick up the missing cover automatically.
+          const changedByline = before.title !== fields.title || before.author !== fields.author;
+          const invalidate = changedByline && before.coverImageId === AUTO_COVER_ID && full.coverImageId === AUTO_COVER_ID;
+          if (invalidate) store.delete(AUTO_COVER_ID);
+          const changes = invalidate ? { ...fields, coverImageId: null } : fields;
+          result = { meta: { ...before, ...changes }, xhtml: updated };
           for (const [key, oldValue, value] of [
             ['working_copy_meta.json', before, result.meta],
-            ['meta.json', full, { ...full, ...fields }],
+            ['meta.json', full, { ...full, ...changes }],
             [`${sectionId}.xhtml`, xhtml, updated],
           ] as const) {
             if (JSON.stringify(oldValue) !== JSON.stringify(value)) {
@@ -815,30 +825,43 @@ export async function saveCoverImage(blob: Blob, filename: string): Promise<void
   await setValue(STORES.MANUSCRIPT, filename, blob);
 }
 
-// Save the image and its metadata together, only after an author's explicit Save.
-// A failed transaction leaves the previous cover and its metadata intact.
-export async function saveManuscriptCover(blob: Blob, filename: string, settings?: CoverSettings): Promise<void> {
+// Commit the JPEG and both metadata pointers together. Recheck ownership and
+// text inside this transaction: a manual Save or newer edit always wins.
+export async function saveManuscriptCover(
+  blob: Blob, filename: string, settings?: CoverSettings,
+  automatic?: Pick<TitlePageFields, 'title' | 'author'>,
+): Promise<boolean> {
   const db = await openDB();
   try {
-    await new Promise<void>((resolve, reject) => {
+    return await new Promise<boolean>((resolve, reject) => {
       const tx = db.transaction(STORES.MANUSCRIPT, 'readwrite');
       const store = tx.objectStore(STORES.MANUSCRIPT);
+      let saved = false;
       tx.oncomplete = () => {
-        markBackupChanged();
-        resolve();
+        if (saved) markBackupChanged();
+        resolve(saved);
       };
       tx.onabort = () => reject(tx.error || new Error('The cover could not be saved.'));
-      store.put({ key: filename, value: blob });
-      if (settings) store.put({ key: 'cover_settings.json', value: settings });
-      for (const key of ['working_copy_meta.json', 'meta.json']) {
-        const read = store.get(key);
-        read.onsuccess = () => {
+      const records = ['working_copy_meta.json', 'meta.json'].map(key => store.get(key));
+      let remaining = records.length;
+      const ready = () => {
+        if (--remaining) return;
+        if (automatic && records.some(read => {
           const meta = read.result?.value as WorkingCopyMeta | ManuscriptMeta | undefined;
-          if (!meta) return;
-          if (meta.coverImageId && meta.coverImageId !== filename) store.delete(meta.coverImageId);
-          store.put({ key, value: { ...meta, coverImageId: filename } });
-        };
-      }
+          return !meta || meta.coverImageId || meta.title !== automatic.title || meta.author !== automatic.author;
+        })) return;
+        store.put({ key: filename, value: blob });
+        if (settings) store.put({ key: 'cover_settings.json', value: settings });
+        for (const read of records) {
+          const record = read.result;
+          if (!record) continue;
+          const previous = record.value.coverImageId;
+          if (previous && previous !== filename) store.delete(previous);
+          store.put({ key: record.key, value: { ...record.value, coverImageId: filename } });
+        }
+        saved = true;
+      };
+      for (const read of records) read.onsuccess = ready;
     });
   } finally { db.close(); }
 }

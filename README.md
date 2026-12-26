@@ -46,6 +46,10 @@ If browser storage cannot save an edit, Authors keeps it pending and shows a mes
 
 Use the Authors menu for **Library**, **Cover**, **TXT**, **DOCX**, and **X-Ray**. TXT and DOCX export your writing in those formats; X-Ray lets you look inside the EPUB.
 
+Enter **Title** and **Author** on the Title Page. If the book has no cover, Writer waits 1.5 seconds after you stop typing, then creates a JPEG using Cover Generator’s default design. A message appears below Author and the cover appears in the sidebar. Editing the title or author updates only the automatic cover. Imported images and covers you save yourself stay as you chose them.
+
+**Save EPUB to Library** finishes any pending cover immediately and includes the JPEG in both EPUB editions. You can also export it separately from Ebook Plus. If either field is blank or still says Untitled or Anonymous, Writer skips automatic generation. You can still save and export the book. Cover generation works offline once Writer’s offline files are ready.
+
 **Menu → Cover** generates a JPEG at **1838 × 2775 px at 300 DPI**. To supply a finished cover, click the cover in the Authors sidebar and choose **Upload image** for a JPEG or **Use cover from Library**. Writer requires exactly **1838 × 2775 px** before enabling Save. A different or missing DPI tag is fine. These checks apply only to finished covers. Background artwork, chapter pictures and publisher logos keep their own rules.
 
 Importing an EPUB or opening one from Library keeps the original cover at any size. If the dimensions differ, a notice above the editor shows the current size and the size for replacements. You can keep writing, choose **Keep Current Cover** to dismiss the notice, or choose **Replace Cover**. Nothing changes until you save a replacement.

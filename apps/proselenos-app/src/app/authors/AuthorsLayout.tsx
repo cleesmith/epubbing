@@ -3,6 +3,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useAutomaticCover } from './useAutomaticCover';
 import { useAuthorsAutosave } from './useAuthorsAutosave';
 import { createSavedTitlePage } from '@/lib/title-page-fields';
 import { EPUB_COVER_PIXELS, inspectEpubCover, matchesEpubCoverSize } from '@/lib/epub-cover-size';
@@ -70,7 +71,7 @@ import {
   clearWorkingCopy,
   saveSection,
   saveManuscriptCover,
-  loadCoverImage,
+  AUTO_COVER_ID,
   loadManuscriptMeta,
   saveManuscriptMeta,
   WorkingCopyMeta,
@@ -181,6 +182,13 @@ export default function AuthorsLayout({
     try { await autosave.flush(); return true; }
     catch { return false; } // Keep the editor open; the persistent inline message explains why.
   }, [autosave]);
+  const applyAutomaticCover = useCallback((image: Blob) => {
+    setBookMeta(current => current ? { ...current, coverImageId: AUTO_COVER_ID } : current);
+    setEpub(current => current ? { ...current, coverImage: image } : current);
+  }, [setEpub]);
+  const { status: coverStatus, finishCover } = useAutomaticCover(
+    epub ? bookMeta : null, !!epub?.coverImage, editorGeneration, ensureSaved, applyAutomaticCover,
+  );
   const afterSaved = useCallback(async (action: () => void) => {
     if (await ensureSaved()) action();
   }, [ensureSaved]);
@@ -1476,7 +1484,9 @@ export default function AuthorsLayout({
       'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp',
       'image/svg+xml': 'svg', 'image/avif': 'avif', 'image/bmp': 'bmp',
     };
-    await saveManuscriptCover(file, `cover.${extensions[file.type] || 'jpg'}`);
+    const coverImageId = `cover.${extensions[file.type] || 'jpg'}`;
+    await saveManuscriptCover(file, coverImageId);
+    setBookMeta(current => current ? { ...current, coverImageId } : current);
     setCoverNotice('');
     setEpub(current => current ? { ...current, coverImage: file } : current);
   };
@@ -1496,7 +1506,10 @@ export default function AuthorsLayout({
     autosave.enqueue({ kind: 'title-page', id: selectedSectionId, fields: metadata, ...(logoFile ? { logoFile } : {}) });
     setBookMeta(current => current ? { ...current, ...metadata } : current);
     const xhtml = createSavedTitlePage(metadata);
-    setEpub(current => current ? { ...current, ...metadata, sections: current.sections.map(section =>
+    const invalidateCover = bookMeta?.coverImageId === AUTO_COVER_ID &&
+      (bookMeta.title !== metadata.title || bookMeta.author !== metadata.author);
+    setEpub(current => current ? { ...current, ...metadata,
+      ...(invalidateCover ? { coverImage: null } : {}), sections: current.sections.map(section =>
       section.id === selectedSectionId ? { ...section, xhtml } : section
     ) } : current);
   };
@@ -1516,6 +1529,10 @@ export default function AuthorsLayout({
       // 1. Save any pending editor changes first
       await autosave.flush();
 
+      await finishCover();
+      // Text typed during the render still takes priority.
+      await autosave.flush();
+
       // 2. Load full working copy (now includes any just-saved changes)
       const workingCopy = await loadFullWorkingCopy();
       if (!workingCopy) {
@@ -1531,7 +1548,7 @@ export default function AuthorsLayout({
       }
 
       // 4. Load cover image (may be null)
-      const coverBlob = await loadCoverImage();
+      const coverBlob = workingCopy.coverImage;
 
       // 5. Use in-memory epub.sections order (the sidebar order) to reorder loaded sections
       // This ensures EPUB matches exactly what the user sees, regardless of meta.json order
@@ -1816,6 +1833,7 @@ export default function AuthorsLayout({
               author: bookMeta?.author ?? epub?.author ?? '',
               publisher: bookMeta?.publisher ?? '',
             }}
+            coverStatus={coverStatus}
             onChange={handleBookMetadataChange}
           />
         ) : (
