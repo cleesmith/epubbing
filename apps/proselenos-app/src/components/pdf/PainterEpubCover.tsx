@@ -5,7 +5,7 @@ import { EPUB_COVER_PIXELS, inspectEpubCover, matchesEpubCoverSize } from '@/lib
 import { COVER_PAGE_MIN, COVER_PAGE_MAX } from '@/lib/paperback-cover';
 import { preparePainterLink } from '@/lib/painter-transfer';
 
-type Props = { zip: JSZip; pages: number; title: string; author: string };
+type Props = { zip: JSZip; pages: number; title: string; author: string; logoDataUrl?: string };
 
 export default function PainterEpubCover(props: Props) {
   if (!Number.isInteger(props.pages) || props.pages < COVER_PAGE_MIN || props.pages > COVER_PAGE_MAX) return null;
@@ -27,7 +27,19 @@ async function readBlurb(zip: JSZip): Promise<string | undefined> {
   }
 }
 
-function CoverAction({ zip, pages, title, author }: Props) {
+// Reuse the logo resolved for the proof. No network request or extra EPUB scan.
+function proofLogo(dataUrl?: string): Blob | undefined {
+  const match = /^data:(image\/(?:png|jpeg));base64,(.+)$/.exec(dataUrl ?? '');
+  if (!match) return;
+  try {
+    const bytes = Uint8Array.from(atob(match[2]!), c => c.charCodeAt(0));
+    return new Blob([bytes], { type: match[1]! });
+  } catch {
+    return undefined;
+  }
+}
+
+function CoverAction({ zip, pages, title, author, logoDataUrl }: Props) {
   const [cover, setCover] = useState<Blob | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -65,7 +77,9 @@ function CoverAction({ zip, pages, title, author }: Props) {
     setNote('');
     try {
       tab.opener = null;
-      const href = await preparePainterLink({ pages, title, author, cover, blurb: await readBlurb(zip) });
+      const href = await preparePainterLink({
+        pages, title, author, cover, blurb: await readBlurb(zip), publisherLogo: proofLogo(logoDataUrl),
+      });
       if (!tab.closed) tab.location.replace(href);
     } catch {
       tab.close();

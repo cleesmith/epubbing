@@ -1,4 +1,5 @@
 import React from 'react';
+import { Blob as NodeBlob } from 'node:buffer';
 import JSZip from 'jszip';
 import { IDBFactory } from 'fake-indexeddb';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -14,8 +15,8 @@ vi.mock('@/lib/epub-cover-size', async importOriginal => ({
 
 const zip = new JSZip();
 const button = 'Create a paperback cover using your EPUB cover';
-const show = (pages = 327) =>
-  render(<PainterEpubCover zip={zip} pages={pages} title='Book A' author='A Writer' />);
+const show = (pages = 327, logoDataUrl?: string) =>
+  render(<PainterEpubCover zip={zip} pages={pages} title='Book A' author='A Writer' logoDataUrl={logoDataUrl} />);
 beforeEach(() => {
   zip.remove('OEBPS/meta.json');
   history.replaceState(null, '', '/writer/library/');
@@ -34,7 +35,9 @@ afterEach(() => {
 it('shares only on click and replaces one slot on the next click', async () => {
   const replace = vi.fn();
   const open = vi.spyOn(window, 'open').mockReturnValue({ location: { replace } } as unknown as Window);
-  show();
+  // Use a structured-cloneable Blob for fake-indexeddb in jsdom.
+  vi.stubGlobal('Blob', NodeBlob);
+  show(327, 'data:image/png;base64,iVBORw0KGgo=');
   const action = await screen.findByRole('button', { name: button });
   expect(extractEpubCover).toHaveBeenCalledWith(zip);
   expect(await indexedDB.databases()).toHaveLength(0);
@@ -58,6 +61,7 @@ it('shares only on click and replaces one slot on the next click', async () => {
   db.close();
   expect(rows).toEqual([expect.objectContaining({
     token: urls[1]!.hash.split('transfer=')[1], title: 'Book A', author: 'A Writer', pages: 327, blurb,
+    publisherLogo: expect.objectContaining({ type: 'image/png', size: 8 }),
   })]);
 });
 
@@ -74,9 +78,10 @@ it.each([undefined, 'broken', '{"paperbackBlurb":42}', '{"paperbackBlurb":"  "}'
       req.onsuccess = () => resolve(req.result);
     });
     const read = db.transaction('transfers').objectStore('transfers').get('paperback');
-    const row = await new Promise<{ blurb?: string }>(resolve => { read.onsuccess = () => resolve(read.result); });
+    const row = await new Promise<{ blurb?: string; publisherLogo?: Blob }>(resolve => { read.onsuccess = () => resolve(read.result); });
     db.close();
     expect(row.blurb).toBeUndefined();
+    expect(row.publisherLogo).toBeUndefined();
   },
 );
 

@@ -5,6 +5,7 @@ interface PaperbackTransfer {
   title: string;
   author: string;
   cover: Blob;
+  publisherLogo?: Blob;
   blurb?: string;
 }
 

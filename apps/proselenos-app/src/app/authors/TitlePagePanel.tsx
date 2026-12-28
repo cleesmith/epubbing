@@ -337,6 +337,7 @@ export default function TitlePagePanel({
                 setLogoError('');
                 onChange({ ...metadata, publisherLogo: name }, file);
               }} />
+            <p style={{ marginTop: 4, fontSize: 12 }}>When you send your EPUB cover to Painter, it fits a 192 × 160 px copy of this logo at the foot of the spine if there’s room.</p>
             {logoError && <p role="alert">{logoError}</p>}
           </div>
           <div>
