@@ -3,6 +3,7 @@
 interface PaperbackTransfer {
   pages: number;
   title: string;
+  subtitle?: string;
   author: string;
   cover: Blob;
   publisherLogo?: Blob;

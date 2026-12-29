@@ -15,8 +15,8 @@ vi.mock('@/lib/epub-cover-size', async importOriginal => ({
 
 const zip = new JSZip();
 const button = 'Create a paperback cover using your EPUB cover';
-const show = (pages = 327, logoDataUrl?: string) =>
-  render(<PainterEpubCover zip={zip} pages={pages} title='Book A' author='A Writer' logoDataUrl={logoDataUrl} />);
+const show = (pages = 327, logoDataUrl?: string, subtitle?: string) =>
+  render(<PainterEpubCover zip={zip} pages={pages} title='Book A' subtitle={subtitle} author='A Writer' logoDataUrl={logoDataUrl} />);
 beforeEach(() => {
   zip.remove('OEBPS/meta.json');
   history.replaceState(null, '', '/writer/library/');
@@ -37,7 +37,8 @@ it('shares only on click and replaces one slot on the next click', async () => {
   const open = vi.spyOn(window, 'open').mockReturnValue({ location: { replace } } as unknown as Window);
   // Use a structured-cloneable Blob for fake-indexeddb in jsdom.
   vi.stubGlobal('Blob', NodeBlob);
-  show(327, 'data:image/png;base64,iVBORw0KGgo=');
+  const subtitle = 'A Tale of Smuffin\nAt the Bookshop';
+  show(327, 'data:image/png;base64,iVBORw0KGgo=', subtitle);
   const action = await screen.findByRole('button', { name: button });
   expect(extractEpubCover).toHaveBeenCalledWith(zip);
   expect(await indexedDB.databases()).toHaveLength(0);
@@ -60,7 +61,7 @@ it('shares only on click and replaces one slot on the next click', async () => {
   const rows = await new Promise<unknown[]>(resolve => { all.onsuccess = () => resolve(all.result); });
   db.close();
   expect(rows).toEqual([expect.objectContaining({
-    token: urls[1]!.hash.split('transfer=')[1], title: 'Book A', author: 'A Writer', pages: 327, blurb,
+    token: urls[1]!.hash.split('transfer=')[1], title: 'Book A', subtitle, author: 'A Writer', pages: 327, blurb,
     publisherLogo: expect.objectContaining({ type: 'image/png', size: 8 }),
   })]);
 });
@@ -78,9 +79,10 @@ it.each([undefined, 'broken', '{"paperbackBlurb":42}', '{"paperbackBlurb":"  "}'
       req.onsuccess = () => resolve(req.result);
     });
     const read = db.transaction('transfers').objectStore('transfers').get('paperback');
-    const row = await new Promise<{ blurb?: string; publisherLogo?: Blob }>(resolve => { read.onsuccess = () => resolve(read.result); });
+    const row = await new Promise<{ blurb?: string; subtitle?: string; publisherLogo?: Blob }>(resolve => { read.onsuccess = () => resolve(read.result); });
     db.close();
     expect(row.blurb).toBeUndefined();
+    expect(row.subtitle).toBeUndefined();
     expect(row.publisherLogo).toBeUndefined();
   },
 );

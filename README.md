@@ -118,6 +118,8 @@ Writer reflows the text and counts the pages for each PDF. The illustrated and u
 
 To reuse a 1838 × 2775 px JPEG or PNG from that same EPUB, choose **Create a paperback cover using your EPUB cover**. Painter fills in the title, author and page count, places the original front artwork and suggests a solid back and spine color. Check the ink and paper, adjust the color if needed, then choose **Create**. Spine text starts at 80 print pages. If your book has no suitable cover, the page-count link still works. Neither option changes your EPUB or PDF.
 
+Painter fills in **Front subtitle** from the saved Title Page, keeping your line breaks. Edit it or clear it if the front image already includes the subtitle. Painter places the text on its own editable layer. **On front** controls the title and author separately.
+
 The artwork link also sends the **Publisher logo** from the proof’s Title Page, even with **Include Illustrations** off. After changing the logo, choose **Save EPUB to Library** and create a fresh proof. Painter centers the logo in a 192 × 160 px image at the foot of the spine, preserving its proportions. It scales down on narrower spines. If there is no room between the guides, Painter disables the option. Uncheck **Spine image** to leave it off or choose **Cover → Spine image** to change the layer later. Your original logo stays in Writer.
 
 The artwork link includes the blurb saved with the book used for that proof. Painter fits it on **Back text** above the barcode in 10–18 pt EB Garamond. If it needs more room, shorten it or remove blank lines in Painter. Edits there leave the original in Writer unchanged. An empty blurb leaves the back clear.

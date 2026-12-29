@@ -24,7 +24,8 @@ interface PdfModalProps extends PdfContentOptions {
 }
 
 type Proof = ReturnType<typeof createPdfProofUrl> & {
-  pages: number; title: string; logoDataUrl?: string; version: string; fontUsage: PdfFontUsage[];
+  pages: number; title: string; subtitle?: string; logoDataUrl?: string;
+  version: string; fontUsage: PdfFontUsage[];
 };
 
 const PdfModal: React.FC<PdfModalProps> = ({
@@ -111,7 +112,10 @@ const PdfModal: React.FC<PdfModalProps> = ({
         const version = /^%PDF-(\d+\.\d+)/.exec(header)?.[1] ?? '';
         const fontUsage = await collectPdfFontUsage(layout, pause);
         if (cancelled()) return;
-        created = { ...createPdfProofUrl(blob), pages, title: titlePage.title, logoDataUrl: titlePage.logoDataUrl, version, fontUsage };
+        created = {
+          ...createPdfProofUrl(blob), pages, title: titlePage.title, subtitle: titlePage.subtitle,
+          logoDataUrl: titlePage.logoDataUrl, version, fontUsage,
+        };
         rememberPdfPageCount(book, pages);
         setProof(created); setPhase('ready');
       } catch (err) {
@@ -207,7 +211,7 @@ const PdfModal: React.FC<PdfModalProps> = ({
             <PainterCoverLink pages={proof.pages} />
           </div>
           <PainterEpubCover key={proof.url} zip={source.zip} pages={proof.pages} title={proof.title}
-            author={book.author || ''} logoDataUrl={proof.logoDataUrl} />
+            subtitle={proof.subtitle} author={book.author || ''} logoDataUrl={proof.logoDataUrl} />
           <p className='text-base-content/60 mb-2 text-sm'>Preview your PDF, then use the PDF viewer’s save control to export a copy.</p>
           <p className='text-base-content/60 mb-4 text-sm'>In Safari, you can also open it in Preview and save it there.</p>
         </>}
